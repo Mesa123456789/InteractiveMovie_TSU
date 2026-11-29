@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { finishSequence, seed, snapshot } from "./fixtures";
+import { expect } from "@playwright/test";
+import { finishSequence, movieTest as test, playerProgressKey, seed, snapshot } from "./fixtures";
 import { captureAnimation } from "./animation-frames";
 
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
@@ -77,12 +77,11 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 
     await page.goto("/");
     await expect(page.locator(".hero-actions button")).toBeEnabled();
-    await page.evaluate(() => {
-      const key = "muay-film-v2";
+    await page.evaluate((key) => {
       const saved = JSON.parse(localStorage.getItem(key)!);
       Object.assign(saved.state.main, { node: "g2", from: "temple", prayer: null, blessing: null });
       localStorage.setItem(key, JSON.stringify(saved));
-    });
+    }, playerProgressKey(page));
     await page.goto("/watch");
     await page.locator(".prayer-option").first().click();
     await expect(page.locator(".prayer-particles")).toHaveAttribute("data-particles-ready", "true");
@@ -217,8 +216,10 @@ test("single-screen homepage, episode details, seeking, audio, auto-hide, close 
   expect(Number(await time.inputValue())).toBeGreaterThanOrEqual(5);
   await finishSequence(page);
   await expect(page.getByRole("heading", { name: "หมวยจะทำยังไงดี?" })).toBeVisible();
-  const buttons = await page.locator(".choice-card").evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().top));
-  expect(Math.abs(buttons[0] - buttons[1])).toBeLessThan(2);
+  await expect.poll(async () => {
+    const buttons = await page.locator(".choice-card").evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().top));
+    return Math.abs(buttons[0] - buttons[1]);
+  }).toBeLessThan(2);
   await expect(page.locator(".choice-divider")).toBeVisible();
   await page.reload();
   await expect(page.locator(".frozen-frame")).toHaveAttribute("data-frame", "s1/SC02/4A");
@@ -231,6 +232,8 @@ test("single-screen homepage, episode details, seeking, audio, auto-hide, close 
 test("all games and checkpoints survive refresh, and completion returns home for a new run", async ({ page }, info) => {
   await seed(page, "c1", {}, { c1: "s1" });
   await page.goto("/watch");
+  await expect(page.getByRole("button", { name: /กลับหอ/ })).toBeEnabled();
+  const runId = (await snapshot(page)).mainRecording?.id;
   await page.getByRole("button", { name: /กลับหอ/ }).click();
   await expect(page.locator(".choice-panel")).toHaveAttribute("aria-busy", "true");
   await expect(page.locator(".media-surface")).toHaveCount(0);
@@ -326,12 +329,46 @@ test("all games and checkpoints survive refresh, and completion returns home for
   expect((await snapshot(page)).main).toMatchObject({
     done: true, completed: [1, 2, 3, 4, 5, 6], choices: { c1: 1, c2: 1, c3: 1 }, solved: true,
   });
+  if (!process.env.PLAYWRIGHT_BASE_URL) {
+    expect(runId).toBeTruthy();
+    expect((await snapshot(page)).mainRecording.id).toBe(runId);
+    const recorded = async () => {
+      const response = await page.request.get("http://127.0.0.1:54529/test/movie-events", { params: { id: runId } });
+      return response.json();
+    };
+    await expect.poll(async () => (await recorded()).map(({ kind }: { kind: string }) => kind)).toContain("complete");
+    expect((await recorded()).filter(({ kind }: { kind: string }) => kind === "response")).toHaveLength(0);
+  }
   await page.goto("/ending");
   await expect(page).toHaveURL("/");
   await restart.click();
   await expect(page.locator(".media-surface")).toHaveAttribute("data-shot", /^s1\//);
+  if (runId) expect((await snapshot(page)).mainRecording.id).not.toBe(runId);
   expect((await snapshot(page)).main.choices).toEqual({});
   expect(Object.keys((await snapshot(page)).unlocked)).toHaveLength(6);
+});
+
+test("unsent ordinary progress survives reload and retries without blocking the story", async ({ page }) => {
+  test.skip(Boolean(process.env.PLAYWRIGHT_BASE_URL), "This scenario checks the local HTTP double's event receipts.");
+  let fail = true;
+  await page.route("**/api/movie-events", async (route) => {
+    if (fail && route.request().postDataJSON().event.kind === "progress") await route.fulfill({ status: 503 });
+    else await route.continue();
+  });
+  await seed(page, "c1");
+  await page.goto("/watch");
+  await page.getByRole("button", { name: /กลับหอ/ }).click();
+  await expect(page.locator(".media-surface")).toHaveAttribute("data-shot", /^s1b/);
+  await expect(page.getByText("คำตอบบางรายการยังไม่ได้บันทึก")).toBeVisible();
+  const runId = (await snapshot(page)).mainRecording.id;
+  await page.reload();
+  await expect(page.getByText("คำตอบบางรายการยังไม่ได้บันทึก")).toBeVisible();
+  expect((await snapshot(page)).mainRecording.id).toBe(runId);
+  fail = false;
+  await page.getByRole("button", { name: "ลองส่งอีกครั้ง" }).click();
+  await expect(page.getByText("บันทึกคำตอบแล้ว", { exact: true })).toHaveCount(1);
+  const response = await page.request.get("http://127.0.0.1:54529/test/movie-events", { params: { id: runId } });
+  expect((await response.json()).filter(({ kind }: { kind: string }) => kind === "progress")).toHaveLength(1);
 });
 
 test("coverflow navigation, drag, card selection and isolated branch replay", async ({ page }, info) => {

@@ -120,6 +120,25 @@ h1, h2, h3, p { margin: 0; }
 .main-nav a { position: relative; min-height: 44px; height: 100%; display: grid; place-items: center; color: #f2ebddb5; font-weight: var(--weight-heading); font-size: var(--text-caption); white-space: nowrap; }
 .main-nav a:hover, .main-nav a[aria-current] { color: var(--ivory); }
 .nav-line { position: absolute; height: 2px; background: var(--gold); inset: auto 0 -1px; box-shadow: 0 0 12px #c8a66a70; }
+.profile-link {
+  cursor: pointer; list-style: none; border: 1px solid var(--edge); border-radius: 50%;
+  background: var(--bg); color: var(--ivory); transition: color .24s, border-color .24s;
+}
+.profile-link::-webkit-details-marker { display: none; }
+.profile-link:hover, .profile-link:focus-visible { color: var(--gold); border-color: var(--gold); }
+.profile-menu { position: relative; justify-self: end; flex-shrink: 0; }
+.profile-menu .account-menu-actions {
+  position: absolute; inset: calc(100% + var(--space-2)) 0 auto auto; width: max-content; max-width: 220px;
+  padding: var(--space-1); border: 1px solid var(--edge); border-radius: var(--control-radius); background: var(--bg);
+}
+.sign-out-form p:not(:empty) { padding: 0 var(--space-3) var(--space-2); color: #f2b9a2; font-size: var(--text-caption); }
+.response-delivery {
+  position: fixed; z-index: 30; bottom: max(var(--space-3), env(safe-area-inset-bottom)); left: var(--gutter);
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); max-width: calc(100% - 2 * var(--gutter));
+  padding: var(--space-2) var(--space-3); color: var(--ivory); background: var(--bg);
+  border: 1px solid var(--edge); border-radius: var(--control-radius); font-size: var(--text-caption);
+}
+.response-delivery button { color: var(--gold); text-decoration: underline; }
 .modal { max-width: min(92vw,720px); width: 100%; color: var(--ivory); padding: 0; border: var(--panel-border); border-radius: var(--panel-radius); background: var(--panel-background); margin: auto; box-shadow: 0 32px 100px #000b; max-height: 90dvh; overflow: auto; }
 .modal::backdrop { background: #060907b9; backdrop-filter: blur(10px); }
 .modal-inner { position: relative; padding: var(--panel-padding); }

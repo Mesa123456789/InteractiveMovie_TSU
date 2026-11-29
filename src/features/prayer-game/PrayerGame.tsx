@@ -7,7 +7,7 @@ import { useGSAP } from "@gsap/react";
 import { prayers } from "@/data/prayers";
 import { Action } from "@/components/ui/Action";
 import { InteractionTitle } from "@/components/interaction/Interaction";
-import { selectProgress, useMovieStore } from "@/stores/useMovieStore";
+import { mayMeasureGameplay, reportGameplay, selectProgress, useMovieStore } from "@/stores/useMovieStore";
 import { spring } from "@/lib/motion";
 import { BlessingParticles, type ParticlePlayback } from "./BlessingParticles";
 
@@ -65,6 +65,23 @@ export function PrayerGame({ confirm }: { confirm: () => void }) {
   useLayoutEffect(() => {
     if (settled) title.current?.focus({ preventScroll: true });
   }, [settled]);
+
+  useLayoutEffect(() => {
+    if (!settled || !card || !mayMeasureGameplay()) return;
+    let visibleSince = document.visibilityState === "visible" ? performance.now() : null;
+    let visibleTime = 0;
+    const visibility = () => {
+      if (visibleSince !== null) visibleTime += performance.now() - visibleSince;
+      visibleSince = document.visibilityState === "visible" ? performance.now() : null;
+    };
+    reportGameplay("card_open", "g2", { value_id: card.id });
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      visibility();
+      document.removeEventListener("visibilitychange", visibility);
+      reportGameplay("card_close", "g2", { value_id: card.id, duration_ms: Math.min(99_999_999,Math.round(visibleTime)) });
+    };
+  }, [card, settled]);
 
   return <div className="prayer-stage" ref={stage} data-revealed={!!card} data-settled={settled}>
     {(!card || flashing) && <BlessingParticles ref={particles}/>}

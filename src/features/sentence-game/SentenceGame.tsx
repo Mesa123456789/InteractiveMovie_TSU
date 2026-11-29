@@ -8,7 +8,7 @@ import { Action } from "@/components/ui/Action";
 import { InteractionTitle } from "@/components/interaction/Interaction";
 import { answer, hints, sentence, wordById, words } from "@/data/sentences";
 import { artwork, asset } from "@/data/asset-mapping";
-import { selectProgress, useMovieStore } from "@/stores/useMovieStore";
+import { reportGameplay, selectProgress, useMovieStore } from "@/stores/useMovieStore";
 import { rise, stagger, timing } from "@/lib/motion";
 
 type Word = (typeof words)[number];
@@ -114,7 +114,8 @@ export function SentenceGame({ confirm }: { confirm: () => void }) {
       audio.current?.pause();
       const next = new Audio(clip.src);
       audio.current = next;
-      void next.play().catch(() => setAudioMessage("ไม่สามารถเล่นเสียงได้"));
+      void next.play().then(() => reportGameplay("audio_replay", "g3", { value_id: "mandarin-sentence" }))
+        .catch(() => setAudioMessage("ไม่สามารถเล่นเสียงได้"));
       return;
     }
     const engine = window.speechSynthesis;
@@ -127,6 +128,7 @@ export function SentenceGame({ confirm }: { confirm: () => void }) {
     utterance.voice = voice;
     utterance.rate = 0.82;
     utterance.onerror = () => setAudioMessage("ไม่สามารถเล่นเสียงได้");
+    utterance.onstart = () => reportGameplay("audio_replay", "g3", { value_id: "mandarin-sentence" });
     engine.speak(utterance);
   }
 
@@ -162,6 +164,8 @@ export function SentenceGame({ confirm }: { confirm: () => void }) {
         setReviewedAttempt(attempts); setChecked([]); setErrors([]); clearWords();
       }}>ล้างคำ</Action>
         {retry ? <Action variant="primary" onClick={() => {
+          reportGameplay("retry", "g3");
+          reportGameplay("hint", "g3", { value_id: `hint-${Math.min(attempts, hints.length)}` });
           setReviewedAttempt(attempts);
           setErrors([]);
           requestAnimationFrame(() => board.current?.querySelector<HTMLButtonElement>(".word-bank button")?.focus());

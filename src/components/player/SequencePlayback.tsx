@@ -6,7 +6,8 @@ import { Aperture } from "lucide-react";
 import { asset, shotAsset } from "@/data/asset-mapping";
 import { createTimeline, clampSeek, position } from "@/engine/playback-controller";
 import { usePreloadAssets } from "@/hooks/usePreloadAssets";
-import { useMovieStore } from "@/stores/useMovieStore";
+import { mayMeasureGameplay, reportGameplay, useMovieStore } from "@/stores/useMovieStore";
+import { extendWatchedSpan, type WatchedSpan } from "@/lib/research/watched";
 import type { MainProgress, NarrativeNode } from "@/types/movie";
 import { AudioSubtitleModal, CloseWatch, PlayerControls } from "./PlayerControls";
 import { FrameError, ImageFrame, SubtitleLayer, subtitleAvailability } from "./MediaStage";
@@ -36,6 +37,7 @@ export function SequencePlayback({ node, initial, portrait, close, finish, toggl
   const feedbackId = useRef(0);
   const hide = useRef<number>(undefined);
   const writeAt = useRef(0);
+  const measured = useRef<{ at: number; span: WatchedSpan | null }>({ at: 0, span: null });
   const stage = useRef<HTMLDivElement>(null);
   const timeline = useMemo(() => createTimeline(node.shots, durations), [node.shots, durations]);
   const entry = position(timeline.entries, time);
@@ -69,14 +71,39 @@ export function SequencePlayback({ node, initial, portrait, close, finish, toggl
     }
   }, [persist, timeline.total]);
 
+  const flushWatch = useCallback(() => {
+    if (measured.current.span) reportGameplay("watched_span", node.id, measured.current.span);
+    measured.current = { at: 0, span: null };
+  }, [node.id]);
+
   const next = useCallback((value: number) => {
     if (finishRef.current) return;
+    if (mayMeasureGameplay() && document.visibilityState === "visible") {
+      const at = Math.round(performance.now());
+      const { at: previous, span } = measured.current;
+      const total = Math.round(timeline.total * 1000);
+      const candidate = previous ? extendWatchedSpan(span, Math.round(timeRef.current * 1000),
+        Math.min(total, Math.round(value * 1000)), at - previous, total) : null;
+      if (!candidate && span) flushWatch();
+      measured.current = { at, span: candidate };
+      if (candidate && candidate.duration_ms >= 10_000) flushWatch();
+    } else if (measured.current.at) flushWatch();
     if (value >= timeline.total - 0.001) {
+      flushWatch();
       finishRef.current = true;
       update(timeline.total, true);
       finish();
     } else update(value);
-  }, [finish, update, timeline.total]);
+  }, [finish, flushWatch, update, timeline.total]);
+
+  useEffect(() => {
+    if (!running) flushWatch();
+  }, [running, flushWatch]);
+
+  useEffect(() => {
+    document.addEventListener("visibilitychange", flushWatch);
+    return () => { document.removeEventListener("visibilitychange", flushWatch); flushWatch(); };
+  }, [flushWatch]);
 
   useEffect(() => {
     if (!running || source?.kind !== "image") return;
@@ -125,9 +152,14 @@ export function SequencePlayback({ node, initial, portrait, close, finish, toggl
     else element.pause();
   }, [running, settings, shot?.id]);
 
-  function seek(value: number) {
+  function seek(value: number, kind: "seek" | "skip" = "seek") {
     if (missing || !entry) return;
     const target = clampSeek(value, timeline.total);
+    flushWatch();
+    const from_ms = Math.round(timeRef.current * 1000);
+    const to_ms = Math.round(target * 1000);
+    reportGameplay(kind, node.id, { from_ms, to_ms });
+    if (to_ms < from_ms) reportGameplay("replay", node.id, { from_ms, to_ms });
     update(target, true);
     const targetEntry = position(timeline.entries, target);
     if (targetEntry?.shot.id === entry.shot.id) {
@@ -149,7 +181,7 @@ export function SequencePlayback({ node, initial, portrait, close, finish, toggl
   }
 
   function skip(seconds: number) {
-    seek(timeRef.current + seconds);
+    seek(timeRef.current + seconds, "skip");
     feedbackId.current += 1;
     setFeedback({ direction: seconds, id: feedbackId.current });
     window.clearTimeout(seekFlash.current);
@@ -158,6 +190,7 @@ export function SequencePlayback({ node, initial, portrait, close, finish, toggl
 
   function toggle() {
     if (missing) return;
+    reportGameplay(playing ? "pause" : "play", node.id, { from_ms: Math.round(timeRef.current * 1000) });
     if (playing) persist(timeRef.current);
     const element = video.current;
     if (!playing && readyNow && !portrait && !menu && element) {

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { cdptouchSwipe, seed, snapshot } from "./fixtures";
+import { expect } from "@playwright/test";
+import { cdptouchSwipe, movieTest as test, playerProgressKey, seed, snapshot } from "./fixtures";
 
 for (const availability of ["native", "unavailable", "rejected"] as const) {
   test(`movie fullscreen works when the browser is ${availability}`, async ({ page }) => {
@@ -133,12 +133,12 @@ test("breakfast and the full prayer reveal fit the landscape screen", async ({ p
   await expect(page.locator(".prayer-flash")).toHaveAttribute("data-active", "false");
   await expect(page.getByRole("heading", { name: "学业有成" })).toBeVisible();
   expect(await interaction.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true);
-  await page.evaluate(() => {
-    const saved = JSON.parse(localStorage.getItem("muay-film-v2")!);
+  await page.evaluate((key) => {
+    const saved = JSON.parse(localStorage.getItem(key)!);
     saved.state.main.node = "g1";
     saved.state.main.from = "s2";
-    localStorage.setItem("muay-film-v2", JSON.stringify(saved));
-  });
+    localStorage.setItem(key, JSON.stringify(saved));
+  }, playerProgressKey(page));
   await page.reload();
   await expect(page.getByRole("heading", { name: "จับคู่อาหารมื้อนี้ให้หมวย" })).toBeVisible();
   for (const name of ["โหยวเถียว", "เต้าหู้เค็ม", "เจียนปิ่งกั่วจื่อ"]) {

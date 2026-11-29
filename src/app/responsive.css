@@ -4,6 +4,10 @@
   .brand-seal { width: 29px; height: 29px; }
   .brand-seal svg { width: 17px; }
   .main-nav { gap: var(--space-3); }
+  .site-header:has(.profile-link) { gap: clamp(6px, 2vw, 12px); }
+  .site-header:has(.profile-link) .brand { min-width: 0; }
+  .site-header:has(.profile-link) :is(.brand-seal, .main-nav) { flex-shrink: 0; }
+  .site-header:has(.profile-link) .brand-name { overflow: hidden; text-overflow: ellipsis; }
   .hero-visual img { object-position: 63% 46%; }
   .hero-shade { background: linear-gradient(90deg,#080b0aaf,#080b0a22 73%),linear-gradient(0deg,var(--bg) 1%,#080b0ae2 23%,#080b0a6e 60%,#080b0a00 100%); }
   .mobile-br { display: initial; }
