@@ -1,15 +1,8 @@
 @media (max-width: 700px) {
-  .site-header { height: calc(63px + env(safe-area-inset-top)); display: flex; justify-content: space-between; gap: 12px; }
-  .brand { gap: var(--space-1); }
-  .brand-seal { width: 29px; height: 29px; }
-  .brand-seal svg { width: 17px; }
-  .main-nav { gap: var(--space-3); }
-  .site-header:has(.profile-link) { gap: clamp(6px, 2vw, 12px); }
-  .site-header:has(.profile-link) .brand { min-width: 0; }
-  .site-header:has(.profile-link) :is(.brand-seal, .main-nav) { flex-shrink: 0; }
-  .site-header:has(.profile-link) .brand-name { overflow: hidden; text-overflow: ellipsis; }
-  .hero-visual img { object-position: 63% 46%; }
-  .hero-shade { background: linear-gradient(90deg,#080b0aaf,#080b0a22 73%),linear-gradient(0deg,var(--bg) 1%,#080b0ae2 23%,#080b0a6e 60%,#080b0a00 100%); }
+  .site-header { height: calc(54px + env(safe-area-inset-top)); padding: calc(6px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); gap: 14px; }
+  .main-nav { gap: 14px; }
+  .main-nav a { font-size: 14px; min-height: 40px; }
+  .profile-link { width: 34px; height: 34px; min-width: 34px; min-height: 34px; }
   .mobile-br { display: initial; }
   .coverflow-gesture { height: clamp(275px,46vh,430px); --cover-width: clamp(193px,55vw,325px); --cover-height: clamp(235px,38vh,392px); }
   .carousel-arrow { width: 44px; height: 44px; top: auto; bottom: -22px; translate: none; }
@@ -18,7 +11,7 @@
   .journey-content { padding-top: 81px; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
-  .site-header { height: calc(48px + env(safe-area-inset-top)); }
+  .site-header { height: calc(46px + env(safe-area-inset-top)); }
   .journey-content { padding-block: calc(56px + env(safe-area-inset-top)) max(var(--space-2),env(safe-area-inset-bottom)); min-height: 100dvh; }
   .journey-tabs button { padding-bottom: var(--space-1); }
   .coverflow-gesture { height: clamp(134px,38dvh,170px); --cover-width: clamp(152px,25vw,220px); --cover-height: clamp(122px,34dvh,156px); }

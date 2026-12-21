@@ -14,7 +14,7 @@ export function OnboardingForm({ initial, privacy }: { initial: ProfileFields; p
   const [result, action, pending] = useActionState(saveProfile, {});
   const [accepted, setAccepted] = useState(false);
 
-  return <AuthPanel heading="Before Your Journey" subtitle="Tell us a little about yourself before we begin."
+  return <AuthPanel heading="ก่อนเริ่มการเดินทาง" subtitle="ตั้งชื่อและเลือกรูปประจำตัวสำหรับการเดินทาง"
     action={action} busy={pending} onSubmit={(event) => {
       // React's form action resets selects even when the server returns a recoverable error.
       event.preventDefault();
@@ -24,30 +24,29 @@ export function OnboardingForm({ initial, privacy }: { initial: ProfileFields; p
       }
     }}>
     <div className={styles.fields}>
-      <AuthField name="display_name" defaultValue={initial.display_name} label="Display name" autoComplete="nickname"
-        placeholder="You can use a nickname" maxLength={maxNameLength} invalid={result.field === "display_name"} />
+      <AuthField name="display_name" defaultValue={initial.display_name} label="ชื่อที่แสดง" autoComplete="nickname"
+        placeholder="ใช้ชื่อเล่นได้" maxLength={maxNameLength} invalid={result.field === "display_name"} />
       <motion.div className={styles.field} variants={authItem}>
-        <label htmlFor="onboarding-avatar">Avatar</label>
+        <label htmlFor="onboarding-avatar">รูปประจำตัว</label>
         <select id="onboarding-avatar" name="avatar_id" defaultValue="" required
           aria-invalid={result.field === "avatar_id" || undefined} aria-describedby={result.field === "avatar_id" ? "auth-feedback" : undefined}>
-          <option value="" disabled>Select an avatar</option>
+          <option value="" disabled>เลือกรูปประจำตัว</option>
           {Object.entries(avatarOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </motion.div>
     </div>
     <motion.aside className={styles.privacy} aria-labelledby="privacy-heading" variants={authItem}>
-      <h2 id="privacy-heading">Player privacy</h2>
-      <p>We save your nickname, avatar, and gameplay progress so you can resume your journey. Taking part in research is a separate choice.
-        You can play the movie without joining the study.</p>
-      {privacy && <a className={styles.link} href={privacy} target="_blank" rel="noopener noreferrer">Project privacy information (opens in a new tab)</a>}
+      <h2 id="privacy-heading">ความเป็นส่วนตัวของผู้เล่น</h2>
+      <p>เราบันทึกชื่อเล่น รูปประจำตัว และความคืบหน้าเพื่อให้คุณกลับมาเล่นต่อได้ การเข้าร่วมวิจัยเป็นความสมัครใจ คุณรับชมภาพยนตร์ได้โดยไม่ต้องเข้าร่วมวิจัย</p>
+      {privacy && <a className={styles.link} href={privacy} target="_blank" rel="noopener noreferrer">ข้อมูลความเป็นส่วนตัวของโครงการ (เปิดแท็บใหม่)</a>}
       <label className={styles.acknowledgment}>
         <input type="checkbox" name="privacy_acknowledged" value="yes" required checked={accepted}
           onChange={(event) => setAccepted(event.currentTarget.checked)} />
-        <span>I’ve read and accept how my information will be used.</span>
+        <span>ฉันอ่านและยอมรับการใช้ข้อมูลตามที่ระบุไว้</span>
       </label>
     </motion.aside>
     <motion.div className={styles.actions} variants={authItem}>
-      <AuthSubmit pending={pending} disabled={!accepted}>Save and Continue</AuthSubmit>
+      <AuthSubmit pending={pending} disabled={!accepted}>บันทึกและดำเนินการต่อ</AuthSubmit>
       <AuthFeedback error={result.error} />
     </motion.div>
   </AuthPanel>;

@@ -1,0 +1,286 @@
+/* Figma "หมวย · 01 Design System (Tokens + Components)" (node 625:1121, Buttons 628:1121).
+   Loaded after the page styles so these values win; keep colours, type and buttons here. */
+:root {
+  --ink-night: #140e0a;
+  --surface-wood: #2a1d14;
+  --line-wood: #4f301d;
+  --text-ink: #1a120c;
+  --paper-base: #f2e8ce;
+  --paper-light: #f7efdc;
+  --paper-dark: #e6d8b4;
+  --gold-base: #b28b3a;
+  --gold-light: #e3c77d;
+  --gold-dark: #86642a;
+  --jade-base: #315741;
+  --jade-dark: #24402f;
+  --jade-deep: #1a3024;
+  --jade-mist: #5c8470;
+  --terracotta: #b36d3f;
+  --seal-red: #a3352b;
+  --text-muted: #a8957a;
+
+  /* Semantic theme (round 4): Chinese jade green + antique gold + warm cream. Red is an accent only
+     (lanterns, plum blossoms, seal stamps). Use these names for new UI. */
+  --color-primary: #1f5039;
+  --color-primary-light: #2f6e50;
+  --color-primary-deep: #133426;
+  --color-secondary: #c9a35a;
+  --color-background: #0a1b13;
+  --color-surface: #10291d;
+  --color-gold: #e3c77d;
+  --color-gold-antique: #b28b3a;
+  --color-text: #f6ead2;
+  --color-text-muted: #f6ead2b3;
+  --color-border: #c9a35a59;
+  --color-glow: #e3c77d66;
+  --color-success: #4f9a6e;
+  --color-error: #c0594a;
+  --color-accent-red: var(--seal-red);
+
+  /* Map the older names onto the Figma palette. */
+  --bg: var(--ink-night);
+  --paper: var(--paper-light);
+  --ink: var(--text-ink);
+  --jade: var(--jade-base);
+  --gold: var(--gold-light);
+  --tsu-button: var(--jade-base);
+  --tsu-gold: var(--gold-base);
+  --tsu-gold-dark: var(--gold-dark);
+  --tsu-brown: var(--line-wood);
+  --ivory: var(--paper-light);
+  --frame-border: 1px solid var(--gold-base);
+  /* Hard shadow only ("ห้ามเงาฟุ้ง"). */
+  --lift: 0 4px 0 #1a120c66;
+  --gold-stroke: linear-gradient(var(--gold-light), var(--gold-base) 45%, var(--gold-dark));
+
+  --font-text: var(--font-prompt), "Noto Sans Thai Variable", "Noto Sans Thai", sans-serif;
+  --font-display: var(--font-mitr), var(--font-text);
+  --font-zh: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-pinyin: var(--font-inter), "Segoe UI", sans-serif;
+  font-family: var(--font-text);
+}
+h1,
+.hero h1,
+.ff h1 {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+.chinese {
+  font-family: var(--font-zh);
+}
+.dish-pinyin,
+.blessing-pinyin,
+.sentence-pinyin,
+.word-tile small,
+.sentence-slot small {
+  font-family: var(--font-pinyin);
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--paper-light);
+  outline-offset: 4px;
+}
+
+/* Buttons · Primary "หยก": jade pill, 3px gold stroke, 0.8px inner gold line at 55%, mountain motif. */
+.action.primary {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background:
+    url("/figma/ui/btn-mountains.svg") right -4% bottom / auto 54% no-repeat padding-box,
+    linear-gradient(var(--jade-base), var(--jade-base)) padding-box,
+    var(--gold-stroke) border-box;
+  box-shadow:
+    inset 0 0 0 2.6px var(--jade-base),
+    inset 0 0 0 3.4px #e3c77d8c,
+    var(--lift);
+  color: var(--paper-light);
+  font-weight: 500;
+}
+/* Secondary "กระดาษ": cream pill, 3px jade stroke, 0.8px inner jade line at 55%. */
+.action.secondary {
+  border: 3px solid var(--jade-base);
+  border-radius: 999px;
+  background: var(--paper-base);
+  backdrop-filter: none;
+  box-shadow:
+    inset 0 0 0 2.5px var(--paper-base),
+    inset 0 0 0 3.3px #3157418c,
+    var(--lift);
+  color: var(--text-ink);
+  font-weight: 500;
+}
+.action.primary:hover:enabled,
+a.action.primary:hover,
+.action.secondary:hover:enabled {
+  filter: brightness(1.1);
+}
+.action.primary:hover:enabled,
+a.action.primary:hover {
+  background:
+    url("/figma/ui/btn-mountains.svg") right -4% bottom / auto 54% no-repeat padding-box,
+    linear-gradient(var(--jade-base), var(--jade-base)) padding-box,
+    var(--gold-stroke) border-box;
+  border-color: transparent;
+  box-shadow:
+    inset 0 0 0 2.6px var(--jade-base),
+    inset 0 0 0 3.4px #e3c77d8c,
+    var(--lift);
+}
+.action.secondary:hover:enabled {
+  background: var(--paper-base);
+  border-color: var(--jade-base);
+}
+.action.primary:active:enabled,
+a.action.primary:active,
+.action.secondary:active:enabled {
+  filter: brightness(0.82);
+}
+.action:disabled:not(.choice) {
+  opacity: 0.4;
+  box-shadow: none;
+}
+
+/* Quiz option (Figma PRE screens): cream card, 1px wood line, hard shadow. */
+.ff-quiz .ff-paper {
+  border: 1px solid var(--line-wood);
+  border-radius: 12px;
+  background: var(--paper-light);
+  box-shadow: var(--lift);
+}
+
+/* Language missions (Figma "L01 · ทักทายเถ้าแก่ตอนเช้า" … "L05"): one 1120px panel, left aligned —
+   kicker, title, situation, gold instruction, 300×96 answer slots, word cards, links row, action on the right. */
+.ff-stage[data-screen^="L"] > .ff-panel.ff-mission {
+  width: min(1120px, 100%);
+  justify-items: start;
+  text-align: left;
+  gap: clamp(10px, 1.8dvh, 16px);
+  padding: clamp(20px, 3.5vmin, 32px);
+  border-radius: 28px;
+  box-shadow: var(--lift);
+}
+.ff-mission header {
+  display: grid;
+  gap: 4px;
+}
+.ff-mission header small {
+  color: var(--gold-light);
+  font-size: clamp(16px, 1.4vw, 20px);
+}
+.ff-mission header h2 {
+  color: var(--paper-light);
+  font-size: clamp(24px, 2.2vw, 32px);
+}
+.ff-mission header p {
+  color: var(--paper-base);
+  font-size: clamp(16px, 1.4vw, 20px);
+}
+.ff-mission .ff-instruction {
+  color: var(--gold-light);
+  font-size: clamp(14px, 1.25vw, 18px);
+}
+.ff-mission > .ff-row {
+  width: 100%;
+  justify-content: start;
+  flex-wrap: wrap;
+}
+.ff-mission .ff-slot {
+  width: clamp(120px, 20.8vw, 300px);
+  min-height: clamp(64px, 11.8dvh, 96px);
+  padding: 12px 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  border: 1px solid var(--gold-base);
+  border-radius: 10px;
+  background: #4f301d99;
+  color: var(--gold-light);
+  font-size: clamp(16px, 1.4vw, 20px);
+  box-shadow: none;
+  opacity: 1;
+}
+.ff-mission .ff-slot[data-filled="true"] {
+  align-items: center;
+  background: var(--paper-light);
+  color: var(--text-ink);
+  font-family: var(--font-zh);
+  font-size: clamp(22px, 2.2vw, 32px);
+}
+.ff-stage[data-screen^="L"] .ff-mission .ff-paper {
+  width: clamp(120px, 13.6vw, 196px);
+  min-height: clamp(110px, 20dvh, 165px);
+  align-items: flex-start;
+  text-align: left;
+  padding: 16px 18px;
+  border: 1px solid var(--line-wood);
+  border-radius: 16px;
+  background: var(--paper-light);
+  color: var(--text-ink);
+  box-shadow: var(--lift);
+}
+.ff-mission .ff-paper strong {
+  font-family: var(--font-zh);
+  font-size: clamp(24px, 2.5vw, 36px);
+  line-height: 1.3;
+}
+.ff-mission .ff-paper small {
+  font-family: var(--font-pinyin);
+  font-size: clamp(13px, 1.25vw, 18px);
+}
+.ff-mission .ff-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+.ff-mission .ff-links > button,
+.ff-mission .ff-links > button.ff-hint {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--gold-light);
+  font-size: clamp(14px, 1.25vw, 18px);
+}
+.ff-mission .ff-links > button:hover {
+  text-decoration: underline;
+}
+.ff-mission .ff-links > button + button::before {
+  content: "|";
+  margin-right: 24px;
+  color: var(--gold-base);
+}
+.ff-stage[data-screen^="L"] .ff-mission > .ff-row:last-child {
+  justify-content: flex-end;
+}
+.ff-mission > .ff-row:last-child .action {
+  min-width: clamp(180px, 21.5vw, 310px);
+}
+.ff-mission .ff-links > button {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  width: auto;
+  min-height: 32px;
+}
+@media (max-width: 760px) {
+  .ff-mission .ff-slot {
+    width: calc(50% - 6px);
+    min-height: 56px;
+    padding: 8px 12px;
+  }
+  .ff-stage[data-screen^="L"] .ff-mission .ff-paper {
+    width: calc((100% - 2 * var(--gap)) / 3);
+    min-height: 0;
+    padding: 10px;
+    justify-content: flex-start;
+  }
+  .ff-mission .ff-paper strong {
+    font-size: 22px;
+  }
+  .ff-mission .ff-paper small {
+    font-size: 12px;
+  }
+}

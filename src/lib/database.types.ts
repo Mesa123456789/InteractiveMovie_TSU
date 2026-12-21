@@ -4,6 +4,11 @@ export type Json = string | number | boolean | null | Json[] | { [key: string]: 
 export type Database = {
   public: {
     Tables: {
+      final_flow_progress: {
+        Row: { user_id: string; revision: number; snapshot: Json; updated_at: string };
+        Insert: { user_id: string; revision: number; snapshot: Json; updated_at?: string };
+        Update: Partial<Database["public"]["Tables"]["final_flow_progress"]["Insert"]>;
+      };
       episode_progress: {
         Row: {
           session_id: string;
@@ -161,6 +166,7 @@ export type Database = {
       };
     };
     Functions: {
+      save_final_flow: { Args: { p_snapshot: Json }; Returns: boolean };
       research_state: { Args: Record<never, never>; Returns: Json };
       answer_research_assessment: { Args: { p_assessment: string; p_item: string; p_event: string; p_state: string; p_answer?: Json }; Returns: Json };
       begin_research_assessment: { Args: { p_kind: string; p_attempt: string }; Returns: Json };

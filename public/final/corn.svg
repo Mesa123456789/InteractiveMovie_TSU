@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 112">
+<defs>
+<radialGradient id="k" cx=".32" cy=".2" r=".85"><stop stop-color="#fff7ad"/><stop offset=".48" stop-color="#ffd847"/><stop offset="1" stop-color="#cf740c"/></radialGradient>
+<path id="grain" fill="url(#k)" d="M0 0Q0-5 6-5L11-5Q16-5 16 0L15 8Q14 12 9 12L5 12Q1 12 0 7Z"/>
+<g id="row"><use href="#grain" x="0"/><use href="#grain" x="16"/><use href="#grain" x="32"/><use href="#grain" x="48"/><use href="#grain" x="64"/></g>
+</defs>
+<ellipse cx="66" cy="95" rx="52" ry="6" fill="#6d3a0a" opacity=".12"/>
+<g transform="translate(12 53) rotate(-24 50 20)">
+<rect x="2" width="105" height="50" rx="24" fill="#dd8516"/>
+<use href="#row" x="15" y="3"/><use href="#row" x="4" y="16"/><use href="#row" x="25" y="16"/>
+<use href="#row" x="3" y="30"/><use href="#row" x="25" y="30"/><use href="#row" x="14" y="42"/>
+<path fill="#6d9634" d="M0 52Q10 23 63 19Q37 29 23 51Z"/><path fill="#9ab845" d="M0 51Q18 39 75 45Q32 64 0 51"/>
+</g></svg>

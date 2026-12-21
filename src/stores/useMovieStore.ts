@@ -31,7 +31,8 @@ type WatchState = {
   settings: Settings;
   start: (reset?: boolean) => void;
   replayAt: (id: CheckpointId) => void;
-  playEpisode: (id: EpisodeId) => void;
+  /** unlockedElsewhere: episodes the player unlocked in the final flow (see features/final/episodes.ts). */
+  playEpisode: (id: EpisodeId, unlockedElsewhere?: readonly EpisodeId[]) => void;
   clearReplay: () => void;
   event: (event: StoryEvent, expected: NodeId) => boolean;
   tick: (node: NodeId, shotId: string, time: number) => void;
@@ -178,9 +179,9 @@ export const useMovieStore = create<WatchState>()(persist((set, get) => {
       return { replay: { key: id, progress: enter(enter(freshProgress(), from), id), until: config.replayUntil, returnTo: "/journey", complete: false,
         recording: beginRecording(state.playerId, "checkpoint_replay", id) } };
     }),
-    playEpisode: (id) => set((state) => {
+    playEpisode: (id, unlockedElsewhere = []) => set((state) => {
       const episode = episodes.find((entry) => entry.id === id);
-      if (!episode || !state.main.unlocked.includes(id)) return state;
+      if (!episode || !(state.main.unlocked.includes(id) || unlockedElsewhere.includes(id))) return state;
       if (!state.main.started) return { main: enter(freshProgress(), episode.start), replay: null, progressUpdatedAt: new Date().toISOString(),
         mainRecording: beginRecording(state.playerId, "main", episode.start) };
       if (state.main.episode === id && !state.main.done) return { replay: null };

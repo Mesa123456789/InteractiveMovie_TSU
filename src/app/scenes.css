@@ -1,0 +1,425 @@
+/* Scene components exported from Figma "final Flow" (E1 เลือกหมวดพร 764:4621, E3 แตะค้างหมุนกงล้อ 764:4897)
+   and the shared Chinese + pinyin component. Values are the Figma ones at 1440×810. */
+
+/* ── Chinese with pinyin (components/ui/Zh.tsx) ───────────────────────── */
+.zh {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  gap: 0.1em;
+  margin: 0 0.12em;
+  line-height: 1.2;
+  font: inherit;
+  color: inherit;
+}
+.zh-han {
+  font-family: var(--font-zh);
+  font-weight: 600;
+}
+.zh-py {
+  font-family: var(--font-pinyin);
+  font-weight: 400;
+  font-size: 0.62em;
+  letter-spacing: 0.01em;
+  opacity: 0.86;
+  white-space: nowrap;
+}
+.zh-sm .zh-han { font-size: 1em; }
+.zh-md .zh-han { font-size: 1.35em; }
+.zh-lg .zh-han { font-size: 1.6em; }
+.zh-md .zh-py,
+.zh-lg .zh-py { font-size: 0.72em; }
+button.zh-tap {
+  border: 0;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  transition: background-color var(--dur-feedback) var(--ease-out);
+}
+button.zh-tap:hover { background: #e3c77d1f; }
+button.zh-tap:active { background: #e3c77d33; }
+.ff-paper .zh,
+.ff-slot .zh { align-items: flex-start; margin: 0; }
+.ff-option-text { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.ff-option-text small { font-size: 0.85em; opacity: 0.8; }
+.ff-paper em { font-style: normal; color: var(--jade-base); font-weight: 600; }
+
+/* ── Game window with 回纹 corners ───────────────────────────────────── */
+.ff-window {
+  position: relative;
+  width: min(1240px, 100%);
+  min-height: min(690px, 88dvh);
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: clamp(8px, 1.6dvh, 16px);
+  padding: clamp(24px, 4.9dvh, 40px) clamp(20px, 5.6vw, 70px) clamp(20px, 3dvh, 24px);
+  border: 2px solid var(--gold-base);
+  border-radius: 28px;
+  background: #2a1d14f7;
+  box-shadow: var(--lift);
+}
+.ff-corner {
+  position: absolute;
+  width: clamp(32px, 3.6vw, 51px);
+  pointer-events: none;
+}
+.ff-corner-tl { top: 15px; left: 15px; }
+.ff-corner-tr { top: 15px; right: 15px; transform: scaleX(-1); }
+.ff-corner-bl { bottom: 15px; left: 15px; transform: scaleY(-1); }
+.ff-corner-br { bottom: 15px; right: 15px; transform: scale(-1); }
+.ff-window > h2 {
+  color: var(--paper-light);
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.6vw, 38px);
+  text-align: center;
+}
+.ff-window .zh-line { color: var(--gold-light); font-size: clamp(14px, 1.1vw, 16px); }
+.ff-window-foot {
+  width: 100%;
+  margin-top: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Hint box (Figma "คำใบ้ (Hint Box)") */
+.ff-hintbox {
+  position: relative;
+  max-width: 520px;
+  padding: 14px 22px 16px 30px;
+  border-radius: 12px;
+  background: var(--paper-light);
+  color: var(--text-ink);
+  text-align: left;
+  box-shadow: var(--lift);
+}
+.ff-hintbox::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 70%;
+  border-radius: 12px 0 0 0;
+  background: var(--gold-base);
+}
+.ff-hintbox small { color: var(--gold-dark); font-size: 14px; }
+.ff-hintbox p { font-size: clamp(14px, 1.25vw, 18px); line-height: 1.55; }
+
+/* ── E1 wish tags on a rope ───────────────────────────────────────── */
+.ff-rope {
+  position: relative;
+  width: min(1100px, 100%);
+  display: flex;
+  justify-content: space-between;
+  padding-top: clamp(20px, 4dvh, 36px);
+}
+.ff-rope::before {
+  content: "";
+  position: absolute;
+  top: clamp(20px, 4dvh, 36px);
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(var(--gold-light), var(--gold-base) 50%, var(--gold-dark));
+  box-shadow: 0 2px 0 #1a120c66;
+}
+.ff-wish {
+  position: relative;
+  width: clamp(92px, 12.2vw, 176px);
+  aspect-ratio: 176 / 310;
+  margin-top: -2px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--text-ink);
+  transform-origin: 50% 0;
+  transition: translate var(--dur-ui) var(--ease-out), filter var(--dur-feedback);
+}
+.ff-wish img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
+.ff-wish span {
+  position: absolute;
+  top: 55.5%;
+  left: 11%;
+  right: 11%;
+  text-align: center;
+  font-size: clamp(12px, 1.25vw, 18px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.ff-wish[data-tag="private"] span { color: var(--paper-light); }
+.ff-wish:hover { filter: brightness(1.06); }
+.ff-wish:hover:not([aria-checked="true"]) { animation: tag-sway 1.6s var(--ease-in-out); }
+.ff-wish[aria-checked="true"] {
+  translate: 0 -16px;
+  animation: tag-chosen 0.9s var(--ease-out), tag-sway 3.2s 0.9s var(--ease-in-out) infinite;
+}
+.ff-wish:focus-visible { outline: none; filter: drop-shadow(0 0 2px var(--paper-light)) drop-shadow(0 0 8px var(--gold-light)); }
+@keyframes tag-sway {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: 2.2deg; }
+  70% { rotate: -1.6deg; }
+}
+@keyframes tag-chosen {
+  0% { rotate: 0deg; }
+  25% { rotate: -5deg; }
+  55% { rotate: 3.5deg; }
+  80% { rotate: -1.5deg; }
+  100% { rotate: 0deg; }
+}
+.ff-stage[data-screen="E1"]:before { background: #140e0a8c; }
+
+/* ── E3 prayer wheel ─────────────────────────────────────────────── */
+.ff-stage[data-screen="E3"] {
+  padding: 0;
+  background-position: center 30%;
+  background-size: cover;
+}
+.ff-stage[data-screen="E3"]:before { background: linear-gradient(transparent 55%, #140e0a66 76%); }
+.ff-wheelscene { position: absolute; inset: 0; max-width: none; }
+.ff-wheel-photo { position: absolute; inset: 0 0 194px; overflow: hidden; pointer-events: none; }
+.ff-wheel-light {
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  width: 34vw;
+  aspect-ratio: 5 / 4;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff2c8c0, #ffd98a55 45%, transparent 75%);
+  mix-blend-mode: screen;
+  opacity: calc(0.45 + var(--turn) * 0.55);
+  animation: light-breathe 3.4s var(--ease-in-out) infinite;
+}
+@keyframes light-breathe {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.06; }
+}
+.ff-bokeh {
+  position: absolute;
+  left: calc(36% + var(--i) * 3%);
+  top: calc(30% + (var(--i) * 37 % 40) * 1%);
+  width: calc(6px + (var(--i) * 5 % 16) * 1px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff3d1;
+  opacity: 0.55;
+  mix-blend-mode: screen;
+  animation: bokeh-float calc(4s + var(--i) * 0.4s) var(--ease-in-out) infinite alternate;
+}
+@keyframes bokeh-float { to { translate: 0 -14px; opacity: 0.25; } }
+.ff-wheelscene[data-held="true"] .ff-bokeh { animation-duration: 1.4s; }
+.ff-wheel-tag {
+  position: absolute;
+  right: 6.6%;
+  top: calc((100% - 194px) * 0.65);
+  width: clamp(64px, 6.7vw, 97px);
+  transform-origin: 50% 0;
+  rotate: calc(var(--turn) * 14deg);
+  filter: drop-shadow(0 4px 0 #1a120c55);
+  animation: tag-sway 2.4s var(--ease-in-out) infinite;
+}
+.ff-wheelscene[data-held="true"] .ff-wheel-tag { animation-duration: 0.7s; }
+.ff-hold {
+  position: absolute;
+  left: 50%;
+  top: calc((100% - 194px) * 0.535);
+  width: clamp(132px, 12.5vw, 180px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: radial-gradient(circle, #fff6dc33, transparent 62%);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+  transition: scale var(--dur-ui) var(--ease-out);
+}
+.ff-hold svg { width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
+.ff-hold-track { fill: none; stroke: #fff2c8b3; stroke-width: 4; filter: drop-shadow(0 0 10px #ffe3a0); }
+.ff-hold-fill { fill: none; stroke: var(--gold-light); stroke-width: 6; stroke-linecap: round; filter: drop-shadow(0 0 8px #ffd27a); }
+.ff-wheelscene[data-held="true"] .ff-hold { scale: 0.95; }
+.ff-hold:not(:disabled) { animation: ring-pulse 2.2s var(--ease-in-out) infinite; }
+.ff-wheelscene[data-held="true"] .ff-hold { animation: none; }
+@keyframes ring-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 #ffe3a000; }
+  50% { box-shadow: 0 0 36px 6px #ffe3a055; }
+}
+.ff-tray {
+  position: absolute;
+  inset: auto 0 0;
+  height: 194px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px clamp(20px, 8.4vw, 120px) 32px clamp(20px, 5vw, 72px);
+  border-top: 2px solid var(--gold-base);
+  background: #1a120cf5;
+}
+.ff-tray-progress {
+  flex: 1;
+  max-width: 600px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px 16px;
+  align-items: center;
+}
+.ff-tray-progress h2 {
+  grid-column: 1 / -1;
+  color: var(--paper-light);
+  font-size: clamp(20px, 1.7vw, 24px);
+}
+.ff-bar {
+  height: 20px;
+  border: 1px solid var(--gold-base);
+  border-radius: 999px;
+  background: #140e0a;
+  overflow: hidden;
+}
+.ff-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold-base) 40%, var(--gold-light));
+}
+.ff-tray-progress strong { color: var(--gold-light); font-size: 20px; font-variant-numeric: tabular-nums; min-width: 3ch; }
+.ff-tray .ff-hintbox { flex: 0 1 500px; }
+
+/* Wish reveal after a full turn: golden flash, tag rises from the centre. */
+.ff-wish-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  background: radial-gradient(ellipse at 50% 46%, #3b2814e6, #140e0af2 70%);
+  color: var(--paper-light);
+}
+.ff-wish-flash {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 120vmax;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #fffaf0 0, #ffe7a6cc 8%, #e3c77d55 22%, transparent 48%),
+    repeating-conic-gradient(from 0deg, #ffe3a022 0 4deg, transparent 4deg 18deg);
+  mask: radial-gradient(closest-side, #000 30%, transparent 70%);
+  animation: wish-flash 1.6s var(--ease-cinema) forwards;
+  pointer-events: none;
+}
+@keyframes wish-flash {
+  0% { opacity: 0; scale: 0.2; rotate: 0deg; }
+  18% { opacity: 1; }
+  100% { opacity: 0.55; scale: 1; rotate: 24deg; }
+}
+.ff-wish-reveal figure { position: relative; display: grid; justify-items: center; }
+.ff-wish-reveal img { width: clamp(150px, 14vw, 210px); filter: drop-shadow(0 0 28px #ffd98a88) drop-shadow(0 4px 0 #1a120c66); }
+.ff-wish-reveal figcaption {
+  position: absolute;
+  top: 55.5%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--text-ink);
+  font-weight: 600;
+  font-size: clamp(14px, 1.3vw, 20px);
+}
+.ff-wish-reveal p { position: relative; font-size: clamp(16px, 1.5vw, 22px); color: var(--gold-light); }
+
+@media (max-width: 760px) {
+  .ff-rope { flex-wrap: wrap; justify-content: center; gap: 6px 10px; }
+  .ff-rope::before { display: none; }
+  .ff-wish { width: calc((100% - 20px) / 3); }
+  .ff-tray { height: auto; min-height: 168px; flex-direction: column; align-items: stretch; padding: 16px; gap: 12px; }
+  .ff-wheel-photo { inset: 0 0 230px; }
+  .ff-hold { top: calc((100% - 230px) * 0.5); }
+  .ff-wheel-tag { top: calc((100% - 230px) * 0.6); right: 4%; }
+}
+
+/* E3: the Figma photo is 1440×616 and sits above the 194px tray, so size the backdrop to that box only. */
+.ff-stage[data-screen="E3"] {
+  background-origin: content-box;
+  background-clip: border-box;
+  background-repeat: no-repeat;
+  background-position: center 40%;
+  padding: 0 0 194px;
+}
+.ff-tray-progress h2 { text-align: left; }
+@media (max-width: 720px) {
+  .ff-stage[data-screen="E3"] { padding-bottom: 230px; }
+}
+@media (max-width: 760px) {
+  .ff-tray .ff-hintbox { flex: none; }
+  .ff-tray-progress { max-width: none; flex: none; }
+}
+
+/* D5/E5/G6 badge: the card rises out of a gold flash from its centre. */
+.ff-badge-card { position: relative; isolation: isolate; }
+.ff-badge-card > .ff-wish-flash { width: 70vmin; top: 50%; z-index: -1; }
+
+/* Dumpling wrap (wrap-2): art on the left, the player's decision on the right, inside the Figma step layout. */
+.ff-wrap-stage { display: flex; gap: clamp(16px, 3vw, 48px); align-items: center; justify-content: center; width: min(1040px, 92vw); }
+.ff-wrap-stage .ff-wrap { position: relative; flex: 0 0 min(440px, 42vw); }
+.ff-wrap-panel { display: grid; gap: 18px; flex: 1; max-width: 520px; }
+.ff-wrap-q { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ff-wrap-q legend { color: var(--paper-light); font-size: clamp(17px, 1.4vw, 20px); margin-bottom: 10px; }
+.ff-wrap-q [role="radiogroup"] { display: flex; flex-wrap: wrap; gap: 10px; }
+.ff-wrap-q .ff-paper { padding: 12px 18px; min-height: 48px; }
+.ff-wrap-q small { color: var(--paper-light); opacity: 0.78; }
+.ff-pleat-btn b { font-variant-numeric: tabular-nums; margin-left: 6px; }
+.ff-pleats { position: absolute; inset: auto 18% 26% 18%; height: 18px; pointer-events: none; }
+.ff-pleats i {
+  position: absolute;
+  left: calc(var(--i) / var(--n) * 100%);
+  width: 10px;
+  height: 18px;
+  border-left: 2px solid #c9a46a;
+  border-radius: 50% 0 0 50%;
+  animation: pleat-in 0.35s var(--ease-out) both;
+}
+@keyframes pleat-in { from { opacity: 0; scale: 0.4; } }
+.ff-cut { justify-self: start; }
+.ff-wrap-result { background: var(--paper-light); color: var(--ink, #2a1d14); border-left: 8px solid var(--gold, #b28b3a); border-radius: 12px; padding: 14px 18px; }
+.ff-wrap-result strong { font-size: 20px; }
+.ff-wrap-result p { margin: 4px 0 0; }
+.ff-filling {
+  display: grid;
+  grid-auto-flow: column;
+  place-content: center;
+  gap: 4%;
+  height: 30dvh;
+  padding: 6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff4df 70%, #f2dfbd 96%, transparent 100%);
+}
+.ff-filling span { width: clamp(70px, 9vw, 120px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 4px 0 #1a120c33; }
+.ff-filling .ff-image { height: 100%; }
+@media (max-width: 760px) {
+  .ff-wrap-stage { flex-direction: column; }
+  .ff-wrap-stage .ff-wrap { flex-basis: auto; width: 78vw; }
+  .ff-wrap .ff-image, .ff-filling { height: 24dvh; }
+}
+.ff-stage[data-screen^="WRAP"] > .ff-row:last-child { flex-flow: row nowrap; justify-content: center; gap: 14px; }
+.ff-stage[data-screen^="WRAP"] > .ff-row:last-child .action { width: auto; }
+.ff-wrap-q legend { text-align: left; }
+.ff-wrap-panel { justify-items: start; }
+.ff-paper[aria-checked="true"] { animation: select-pop var(--dur-ui) var(--ease-out); }
+@media (max-width: 760px) {
+  .ff-stage[data-screen^="WRAP"] > .ff-row:last-child { width: 100%; }
+  .ff-stage[data-screen^="WRAP"] > .ff-row:last-child .action { min-width: 0; flex: 1 1 0; }
+}
+.ff .ff-wish, .ff .ff-wish:hover, .ff .ff-wish:focus-visible { box-shadow: none; background: none; }

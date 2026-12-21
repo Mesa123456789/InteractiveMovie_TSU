@@ -2,10 +2,11 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  align-content: start;
   min-block-size: 100dvh;
-  padding-block: max(var(--space-6), env(safe-area-inset-top), calc((100dvh - 570px) / 2))
-    max(var(--space-6), env(safe-area-inset-bottom));
+  padding-block: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-bottom));
+  align-content: center;
+  color: var(--paper);
+  --muted: #decda7;
   background: var(--bg);
 }
 
@@ -15,7 +16,7 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  animation: scenery-in .88s var(--ease) both;
+  animation: scenery-in 0.88s var(--ease) both;
 }
 
 .scenery img {
@@ -29,17 +30,17 @@
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, #080b0afc 0%, #080b0af2 25%, #080b0ac7 39%, #080b0a2e 66%, transparent 85%),
-    radial-gradient(ellipse at 65% 43%, transparent 28%, #080b0ab8 100%);
+  background: linear-gradient(90deg, #140e0af2, #140e0ab0 38%, #140e0a14 80%);
 }
 
 .frame {
-  width: min(100%, 400px);
-  margin-inline-start: clamp(0px, 5vw, 90px);
+  width: min(100%, 380px);
+  margin-inline-start: min(3.25vw, 60px);
 }
 
-.brand {
+.page .brand {
+  color: var(--gold);
+  min-height: 0;
   margin-block-end: var(--space-6);
 }
 
@@ -48,10 +49,13 @@
 }
 
 .heading h1 {
-  font-size: var(--text-title);
+  font-size: clamp(32px, 3.6vw, 52px);
+  width: max-content;
+  max-width: min(84vw, 660px);
+  line-height: 1.35;
   font-weight: var(--weight-title);
-  line-height: 1.2;
-  letter-spacing: -.025em;
+
+  letter-spacing: -0.025em;
 }
 
 .heading p {
@@ -66,6 +70,7 @@
 }
 
 .field {
+  position: relative;
   display: grid;
   gap: var(--space-1);
 }
@@ -80,7 +85,7 @@
 .field label {
   color: var(--ivory);
   font-weight: var(--weight-item);
-  transition: color .24s;
+  transition: color 0.24s;
 }
 
 .field:focus-within label {
@@ -94,25 +99,40 @@
   padding: var(--space-2) var(--space-3);
   border: 1px solid #e8dec450;
   border-radius: var(--control-radius);
-  background: #101713eb;
-  color: var(--ivory);
+  background: var(--paper);
+  color-scheme: light;
+  color: var(--ink);
+  padding-right: 44px;
   font-size: 1rem;
-  transition: border-color .24s, background .24s, box-shadow .24s;
+  transition:
+    border-color 0.24s,
+    background 0.24s,
+    box-shadow 0.24s;
 }
 
+.eye {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: var(--control-height);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
 .field input::placeholder {
-  color: var(--muted);
-  transition: opacity .24s;
+  color: #80684c;
+  transition: opacity 0.24s;
 }
 
 .field input:focus::placeholder {
-  opacity: .65;
+  opacity: 0.65;
 }
 
 .field :is(input, select):focus {
   outline: 2px solid transparent;
   border-color: var(--gold);
-  background: #17231c;
+  background: #fff8ec;
   box-shadow: 0 0 0 2px #c8a66a35;
 }
 
@@ -149,11 +169,11 @@
   margin-block-start: var(--space-2);
 }
 
-.form .submit {
+.page .form .submit {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  width: 100%;
+  width: min(100%, 200px);
 }
 
 .submit::before {
@@ -167,7 +187,7 @@
 }
 
 .footer {
-  justify-content: center;
+  justify-content: start;
   margin-block-start: var(--space-2);
   text-align: center;
 }
@@ -178,8 +198,10 @@
   font-weight: var(--weight-item);
   text-decoration: underline;
   text-decoration-color: transparent;
-  text-underline-offset: .25em;
-  transition: color .24s, text-decoration-color .24s;
+  text-underline-offset: 0.25em;
+  transition:
+    color 0.24s,
+    text-decoration-color 0.24s;
 }
 
 .link:hover,
@@ -235,22 +257,32 @@
 }
 
 @keyframes scenery-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes scenery-zoom {
-  from { transform: scale(1); }
-  to { transform: scale(1.045); }
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.045);
+  }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .submit:hover::before {
-    animation: light-sweep .75s var(--ease) both;
+    animation: light-sweep 0.75s var(--ease) both;
   }
 
   @keyframes light-sweep {
-    to { transform: translateX(100%); }
+    to {
+      transform: translateX(100%);
+    }
   }
 }
 

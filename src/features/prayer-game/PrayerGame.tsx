@@ -8,7 +8,7 @@ import { prayers } from "@/data/prayers";
 import { Action } from "@/components/ui/Action";
 import { InteractionTitle } from "@/components/interaction/Interaction";
 import { mayMeasureGameplay, reportGameplay, selectProgress, useMovieStore } from "@/stores/useMovieStore";
-import { spring } from "@/lib/motion";
+import { prefersReducedMotion, spring } from "@/lib/motion";
 import { BlessingParticles, type ParticlePlayback } from "./BlessingParticles";
 
 gsap.registerPlugin(useGSAP);
@@ -56,7 +56,7 @@ export function PrayerGame({ confirm }: { confirm: () => void }) {
   }, { scope: stage, dependencies: [card, flashing], revertOnUpdate: true });
 
   useGSAP(() => {
-    if (!settled) return;
+    if (!settled || prefersReducedMotion()) return;
     gsap.timeline({ repeat: -1, yoyo: true })
       .fromTo(".blessing-halo", { opacity: 0.64 },
         { opacity: 0.46, duration: 2.3, ease: "sine.inOut" });

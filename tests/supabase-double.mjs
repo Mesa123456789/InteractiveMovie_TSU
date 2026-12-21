@@ -8,6 +8,7 @@ const builtinEmail = "returning-player@example.test";
 const { publicKey, privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
 const jwk = { ...publicKey.export({ format: "jwk" }), kid: "e2e", alg: "ES256", use: "sig" };
 const users = new Map();
+const trips = new Map();
 const profiles = new Map();
 const tokens = new Map();
 const messages = new Map();
@@ -114,6 +115,15 @@ const server = createServer(async (request, response) => {
       if (session === active || (url.searchParams.get("scope") === "global" && session.account === active?.account)) sessions.delete(token);
     }
     return send(204);
+  }
+  if (path === "/rest/v1/final_flow_progress" || path === "/rest/v1/rpc/save_final_flow") {
+    if (!active) return authError("not_authenticated", 401);
+    const id = active.account.user.id;
+    const snapshot = trips.get(id);
+    if (method === "GET") return send(200, snapshot ? [{ snapshot }] : []);
+    if (snapshot && snapshot.revision >= data.p_snapshot.revision) return send(200, false);
+    trips.set(id, data.p_snapshot);
+    return send(200, true);
   }
   if (path === "/rest/v1/profiles") {
     if (!active) return authError("not_authenticated", 401);

@@ -1,0 +1,112 @@
+/*
+ * Shared motion system. Durations and easings live here and in src/lib/motion.ts
+ * (same values) so CSS, Motion and GSAP stay in step. See docs/ANIMATION_GUIDELINES.md.
+ */
+:root {
+  --dur-feedback: 150ms;   /* press, toggle, selection */
+  --dur-ui: 280ms;         /* hover, small reveals, controls */
+  --dur-panel: 460ms;      /* panels, dialogs, staggered entrances */
+  --dur-cinema: 880ms;     /* page / scene transitions, reward reveals */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-cinema: cubic-bezier(.35, 0, .25, 1);
+  --stagger: 60ms;
+  /* round 2 scale (see lib/motion.ts duration) */
+  --dur-micro: 150ms;
+  --dur-button: 200ms;
+  --dur-card: 320ms;
+  --dur-dialogue: 420ms;
+  --dur-page: 550ms;
+  --dur-reveal: 1100ms;
+  --dur-completion: 2000ms;
+}
+
+/* Page transition: cinematic fade. Opacity only, so layout and video never shift. */
+.page-enter { animation: cinematic-fade var(--dur-panel) var(--ease-cinema) both; }
+@keyframes cinematic-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Final flow ---------- */
+/* Screens fade in cinematically; their content arrives in reading order instead of all at once. */
+.ff-stage { animation: cinematic-fade var(--dur-panel) var(--ease-cinema) both; }
+.ff-stage > * { animation: soft-rise var(--dur-panel) var(--ease-out) both; }
+.ff-stage > :nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+.ff-stage > :nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+.ff-stage > :nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+.ff-stage > :nth-child(n + 5) { animation-delay: calc(var(--stagger) * 4); }
+@keyframes soft-rise { from { opacity: 0; translate: 0 10px; } }
+
+/* Dialogue and narration: soft reveal, no movement so the text is readable at once. */
+.ff-dialog, .ff-speech, .ff-film p { animation: soft-reveal var(--dur-panel) var(--ease-out) both; }
+@keyframes soft-reveal { from { opacity: 0; } }
+
+/* Interactive choices: staggered entrance per option. Buttons stay clickable throughout. */
+:is(.ff-quiz, .ff-choice, .ff-guide, .ff-food, .ff-panel > .ff-row) > .ff-paper {
+  animation: soft-rise var(--dur-ui) var(--ease-out) both;
+}
+:is(.ff-quiz, .ff-choice, .ff-guide, .ff-food, .ff-panel > .ff-row) > .ff-paper:nth-child(2) { animation-delay: 40ms; }
+:is(.ff-quiz, .ff-choice, .ff-guide, .ff-food, .ff-panel > .ff-row) > .ff-paper:nth-child(3) { animation-delay: 80ms; }
+:is(.ff-quiz, .ff-choice, .ff-guide, .ff-food, .ff-panel > .ff-row) > .ff-paper:nth-child(4) { animation-delay: 120ms; }
+:is(.ff-quiz, .ff-choice, .ff-guide, .ff-food, .ff-panel > .ff-row) > .ff-paper:nth-child(n + 5) { animation-delay: 160ms; }
+
+/* Selected choice: short confirmation pulse on top of the existing pressed colours. */
+.ff-paper[aria-pressed="true"] { animation: select-pop var(--dur-ui) var(--ease-out); }
+@keyframes select-pop { 40% { scale: 1.035; } }
+
+/* Incorrect answer: a small horizontal nudge on the hint, once. Never red flashes. */
+.ff-hint:has(strong) { animation: error-nudge 360ms var(--ease-out); }
+@keyframes error-nudge { 20% { translate: -5px 0; } 45% { translate: 4px 0; } 70% { translate: -2px 0; } }
+
+/* Reward / completion screens (badge, level-up, final card): slower cinematic reveal. */
+.ff-glow > * { animation-duration: var(--dur-cinema); animation-timing-function: var(--ease-cinema); }
+
+/* Traveler card: single face. Reveal from the centre with one golden light sweep; hover is subtle. */
+.ff-card {
+  position: relative; overflow: hidden; isolation: isolate;
+  animation: card-reveal var(--dur-cinema) var(--ease-out) both;
+  transition: scale var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
+}
+.ff-card::after {
+  content: ""; position: absolute; inset: -20% -60%; z-index: 1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, #fff1c466 48%, #ffe6a0a8 50%, #fff1c466 52%, transparent 62%);
+  translate: -70% 0; opacity: 0;
+  animation: light-sweep 1100ms var(--ease-in-out) 420ms both;
+}
+.ff-card:hover { scale: 1.015; box-shadow: 0 0 80px #fdce8188; }
+.ff-card-memories {
+  display: grid; gap: 2px; margin: 0; padding: 8px 0 0; list-style: none;
+  border-top: 1px solid currentColor; font-size: .85em; opacity: .9;
+}
+@keyframes card-reveal { from { opacity: 0; scale: .9; } 70% { opacity: 1; } }
+@keyframes light-sweep { 0% { opacity: 0; translate: -70% 0; } 20% { opacity: 1; } 100% { opacity: 0; translate: 70% 0; } }
+
+/* ---------- Home ---------- */
+/* Episode unlock reveal: plays once for episodes unlocked since the last home visit. */
+.episode-card[data-just-unlocked="true"] .episode-image::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, #ffe6a080 50%, transparent 70%);
+  translate: -100% 0; animation: unlock-sweep 1200ms var(--ease-in-out) 900ms both;
+}
+.episode-card[data-just-unlocked="true"] .episode-image {
+  animation: unlock-glow 1600ms var(--ease-out) 900ms both;
+}
+@keyframes unlock-sweep { to { translate: 100% 0; } }
+@keyframes unlock-glow { 35% { box-shadow: 0 0 0 2px #e5c87f, 0 0 26px #e5c87f99; } }
+
+/* ---------- Prayer ---------- */
+/* Golden light sweep across the blessing card right after it scales in from the centre. */
+.blessing-card { overflow: hidden; }
+.blessing-card::after {
+  content: ""; position: absolute; inset: -20% -60%; z-index: 2; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, #fff4d080 48%, #ffe3a0c0 50%, #fff4d080 52%, transparent 62%);
+  translate: -70% 0; opacity: 0;
+}
+.prayer-stage[data-revealed="true"] .blessing-card::after { animation: light-sweep 1000ms var(--ease-in-out) 1000ms both; }
+
+/* ---------- Reduced motion ----------
+ * Windows "Animation effects: off" (and similar OS settings) turns on prefers-reduced-motion.
+ * The project owner wants the story's animations to stay visible there, so we keep every
+ * one-shot animation and only stop decorative loops and hover zoom. See docs/ANIMATION_GUIDELINES.md.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .ff-card:hover { scale: none; }
+}

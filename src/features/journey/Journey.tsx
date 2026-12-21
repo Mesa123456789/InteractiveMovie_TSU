@@ -14,7 +14,9 @@ import "swiper/css/pagination";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Action } from "@/components/ui/Action";
-import { checkpoints } from "@/data/checkpoints";
+import { checkpointIds, checkpoints } from "@/data/checkpoints";
+import { useTrip } from "@/features/final/useTrip";
+import { checkpointScreens, isPast } from "@/features/final/episode-entry";
 import { episodes } from "@/data/episodes";
 import { checkpointFrame } from "@/engine/scene-resolver";
 import { useMovieStore } from "@/stores/useMovieStore";
@@ -27,7 +29,7 @@ const tabIds = ["choice", "game"] as const;
 const tabLabels = { choice: "ทางเลือก", game: "มินิเกม" };
 const modules = [EffectCoverflow, Navigation, Pagination, Keyboard];
 type Tab = keyof typeof tabs;
-type Unlocks = ReturnType<typeof useMovieStore.getState>["unlocked"];
+type Unlocks = Record<CheckpointId, boolean>;
 
 export function Journey() {
   const router = useRouter();
@@ -35,12 +37,17 @@ export function Journey() {
   const [indices, setIndices] = useState({ choice: 0, game: 0 });
   const leavingTab = useRef<Tab | null>(null);
   const requestedTab = useRef<Tab>("choice");
-  const unlocked = useMovieStore((s) => s.unlocked);
-  const replayAt = useMovieStore((s) => s.replayAt);
+  const legacyUnlocked = useMovieStore((s) => s.unlocked);
+  const playerId = useMovieStore((s) => s.playerId);
+  const trip = useTrip(playerId ?? "").trip;
+  // A replay point opens once either the older movie progress or the saved journey has passed it.
+  const unlocked = Object.fromEntries(
+    checkpointIds.map((key) => [key, !!legacyUnlocked[key] || (!!trip && (!!trip.completed || isPast(trip, checkpointScreens[key])))]),
+  ) as Record<CheckpointId, boolean>;
   const items = tabs[tab];
   const id = items[indices[tab]];
   const checkpoint = checkpoints[id];
-  const image = checkpointFrame(id, unlocked[id]);
+  const image = checkpointFrame(id, legacyUnlocked[id]);
 
   function switchTab(next: Tab) {
     requestedTab.current = next;
@@ -61,8 +68,7 @@ export function Journey() {
 
   function replay(item: CheckpointId) {
     if (!unlocked[item]) return;
-    replayAt(item);
-    router.push("/watch");
+    router.push("/watch?at=" + item);
   }
 
   return <main className="journey-page">
@@ -178,7 +184,7 @@ function CheckpointCarousel({ tab, active, unlocked, onIndexChange, onExitComple
         onRealIndexChange={(instance) => onIndexChange(tab, instance.realIndex % items.length)}>
         {[...items, ...items].map((item, i) => {
           const target = checkpoints[item];
-          const picture = checkpointFrame(item, unlocked[item]);
+          const picture = checkpointFrame(item);
           return <SwiperSlide key={item + "-" + i}>
             {({ isActive, isPrev, isNext }) => {
               const offset = isPrev ? -1 : isNext ? 1 : 0;

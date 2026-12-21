@@ -26,7 +26,7 @@ export const playerState = cache(async () => {
   if (error) return { status: "profile-unavailable" } as const;
   const valid = gameplayProfileSchema.pick({ display_name: true }).safeParse(profile);
   if (profile?.onboarding_completed === true && valid.success) {
-    return { status: "ready", userId: session.user.id } as const;
+    return { status: "ready", userId: session.user.id, displayName: valid.data.display_name } as const;
   }
   return { status: "incomplete", profile } as const;
 });

@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { Subtitle } from "@/components/ui/Subtitle";
+import { motion } from "motion/react";
 import { Aperture } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { Asset, Shot } from "@/types/movie";
@@ -53,10 +54,7 @@ export function FreezeFrame({ shot, source, override, retry, onError }: { shot: 
 }
 
 export function SubtitleLayer({ text }: { text?: string }) {
-  return <AnimatePresence initial={false} mode="wait">{text && <motion.div key={text} className="subtitle-layer"
-    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>
-    <span>{text}</span>
-  </motion.div>}</AnimatePresence>;
+  return <div className="subtitle-layer"><Subtitle text={text} /></div>;
 }
 
 export function subtitleAvailability(shots: readonly Shot[]) {

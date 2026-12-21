@@ -17,10 +17,10 @@ export const movieTest = base.extend<Record<never, never>, {
     const context = await browser.newContext({ baseURL: worker.project.use.baseURL });
     const page = await context.newPage();
     await page.goto("/login");
-    await page.getByLabel("Email").fill(email);
-    await page.getByLabel("Password", { exact: true }).fill(password);
-    await page.getByRole("button", { name: "Sign In" }).click();
-    await expect(page.locator(".hero-actions button")).toBeEnabled();
+    await page.getByLabel("อีเมล").fill(email);
+    await page.getByLabel("รหัสผ่าน", { exact: true }).fill(password);
+    await page.getByRole("button", { name: "เข้าสู่ระบบ" }).click();
+    await expect(page.locator(".hero-actions")).toHaveAttribute("aria-busy", "false");
     const key = await page.evaluate((prefix) => Object.keys(localStorage).find((entry) => entry.startsWith(prefix)), progressPrefix);
     const cookies = await context.cookies();
     await context.close();
