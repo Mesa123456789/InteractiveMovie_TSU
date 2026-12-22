@@ -5,14 +5,15 @@
   overflow: hidden; color: var(--ivory); background: transparent;
 }
 .episode-dialog::backdrop { background: transparent; }
-.episode-dialog-shade { position: absolute; inset: 0; pointer-events: none; background: #050806c9; }
+/* The blur stays at one strength and only the opacity fades: animating the radius builds a new GPU shader at every step. */
+.episode-dialog-shade { position: absolute; inset: 0; pointer-events: none; background: #050806c9; backdrop-filter: blur(8px); }
 .episode-detail-position { width: min(680px,100%); height: min(475px,100%); pointer-events: none; }
 .episode-detail {
   isolation: isolate; position: relative; display: grid; align-items: end; width: 100%; height: 100%; pointer-events: auto;
   border-radius: var(--panel-radius); overflow: hidden; background: #0b110d; border: 1px solid #e6cb9773; box-shadow: 0 32px 90px #000c;
 }
 .episode-detail > img { object-fit: cover; object-position: center 39%; z-index: -2; }
-.episode-detail-shade { position: absolute; inset: 0; background: linear-gradient(0deg,#080e0afa 5%,#080e0ac9 27%,#080e0a40 69%,transparent); z-index: -1; }
+.episode-detail-shade { position: absolute; inset: 0; background: linear-gradient(0deg,#080e0afa,#080e0ac9 27%,#080e0a40 69%,transparent); z-index: -1; } /* 4 stops at most: a fifth needs a new GPU pipeline, which froze the first opening for 0.2 s. */
 .episode-detail-copy { padding: var(--panel-padding); }
 .episode-detail-copy h2 { font-size: var(--text-title); font-weight: var(--weight-title); line-height: var(--leading-heading); margin-block: var(--space-2); }
 .episode-detail-copy > p:not(.eyebrow) { margin-bottom: var(--space-4); max-width: 490px; font-size: var(--text-description); color: #f2e7d4; }

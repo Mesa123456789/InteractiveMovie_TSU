@@ -44,8 +44,8 @@ export function EpisodeDetail({ title, number, summary, picture, playable, label
     <div className="episode-detail-position">
       <AnimatePresence onExitComplete={afterExit}>
         {open && <motion.div key="scrim" className="episode-dialog-shade" aria-hidden="true"
-          initial={{ opacity: 0, backdropFilter: "blur(0px)" }} animate={{ opacity: 1, backdropFilter: "blur(8px)" }}
-          exit={{ opacity: 0, backdropFilter: "blur(0px)" }} transition={{ duration: travelSeconds, ease }}/>}
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }} transition={{ duration: travelSeconds, ease }}/>}
         {open && <motion.div key="detail" className="episode-detail"
           initial={hidden} animate={{ y: 0, opacity: 1 }} exit={hidden}
           transition={{ duration: travelSeconds, ease: travelEase }}>
