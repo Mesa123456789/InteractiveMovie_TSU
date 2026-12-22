@@ -86,31 +86,6 @@
   filter: blur(28px);
 }
 
-.plum-corner {
-  position: absolute;
-  width: clamp(190px, 21vw, 310px);
-  filter: drop-shadow(0 8px 18px #00000080);
-  animation: home-fade-in 1000ms var(--ease-out) 350ms both;
-}
-
-.plum-corner-tl {
-  top: -14px;
-  left: -18px;
-  transform: translate3d(calc(var(--parallax-x) * 10px), calc(var(--parallax-y) * 8px), 0);
-}
-
-.plum-corner-br {
-  right: -18px;
-  bottom: -14px;
-  transform: scale(-1) translate3d(calc(var(--parallax-x) * -10px), calc(var(--parallax-y) * -8px), 0);
-}
-
-.plum-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 .plum-petal {
   position: absolute;
   width: 12px;
@@ -939,9 +914,6 @@
     gap: 20px;
   }
 
-  .plum-corner {
-    width: clamp(135px, 38vw, 190px);
-  }
 
   .hero-visual {
     height: 62dvh;

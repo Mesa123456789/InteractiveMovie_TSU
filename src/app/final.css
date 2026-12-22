@@ -440,17 +440,6 @@
 .ff-food .ff-image {
   height: clamp(58px, 11dvh, 116px);
 }
-.ff-wrap {
-  width: min(440px, 70vw);
-}
-.ff-wrap .ff-image {
-  height: 30dvh;
-}
-.ff-stage[data-screen^="WRAP"] .ff-row span {
-  border: var(--frame-border);
-  border-radius: 50px;
-  padding: 6px 14px;
-}
 @media (max-width: 760px) {
   .ff-stage {
     padding: 60px 4vw 24px;
@@ -528,9 +517,6 @@
 }
 .ff-panel > .ff-row {
   min-width: 0;
-}
-.ff-stage[data-screen^="WRAP"] .ff-wrap {
-  background: radial-gradient(ellipse 48% 18% at 50% 80%, #ffeaca 95%, transparent 100%);
 }
 @media (max-width: 760px) {
   .ff-tag {

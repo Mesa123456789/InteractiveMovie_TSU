@@ -5,11 +5,11 @@ import type { ScreenTelemetry, Trip } from "./progress";
  * Bump when a change alters what the player sees in an assessed screen (questions, options, translations shown,
  * order, scoring). Every screen record stores the version it was answered under, so exports can split versions.
  * final-2026.12.17: first deployed final flow. final-2026.12.18: Thai give-away translations removed, word cards
- * shuffled, new dumpling wrap game.
+ * shuffled, new dumpling wrap game. final-2026.12.22: tutorials T01–T04, gesture wrap game (wrap-3), quantity pictures on D1.
  */
-export const finalContentVersion = "final-2026.12.18";
+export const finalContentVersion = "final-2026.12.22";
 export const minigameVersions: Partial<Record<Trip["screen"], string>> = {
-  WRAP1: "wrap-2", WRAP2: "wrap-2", WRAP3: "wrap-2", WRAP4: "wrap-2", WRAP5: "wrap-2",
+  WRAP1: "wrap-3", WRAP2: "wrap-3", WRAP3: "wrap-3", WRAP4: "wrap-3", WRAP5: "wrap-3",
   L01: "sentence-2", L02: "sentence-2", L03: "sentence-2", L04: "sentence-2", L05: "sentence-2",
 };
 

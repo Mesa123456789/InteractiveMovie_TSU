@@ -10,6 +10,9 @@ import { speak } from "./Film";
 import { StoryClip } from "./StoryClip";
 import { clipFor } from "./clips";
 import { WrapStep } from "./Wrap";
+import { TutorialScreen, tutorials } from "./Tutorial";
+import { GoldCorners } from "@/components/ui/GoldCorners";
+import { chopped, dumpling, sceneArt } from "@/data/figma-art";
 import { WordOrder } from "./WordOrder";
 import { GameWindow, HintBox, PrayerWheel, WishTags } from "./Temple";
 import { Zh, ZhLine, ZhText, chineseOf } from "@/components/ui/Zh";
@@ -50,23 +53,21 @@ function finished() {
   const completedAt = new Date().toISOString();
   return { completed: completedAt.slice(0, 10), completedAt };
 }
-const path = (i: number) => i===35 ? "/final/corn.svg" : "/final/" + i + ".webp";
-const foodName = (i: number) => (i === 8 ? "ข้าวโพด" : copy.F01[4 + 2 * i]);
+const path = (i: number) => (i === 35 ? chopped[8] : "/final/" + i + ".webp");
 const hasHan = (s: string) => /\p{Script=Han}/u.test(s);
 /** Any copy line that may contain Chinese: pinyin under every run, tap to hear. */
 const zt = (s: string, interactive = true) => <ZhText interactive={interactive}>{s}</ZhText>;
 
-function background(id: string) {
-  const index = screens.indexOf(id as Trip["screen"]);
+/** Film still behind each screen (Figma frames, "ภาพค้าง" layer). Index into public/final. */
+function background(id: Trip["screen"]) {
   const place = places.findIndex((p) => id.startsWith(p + "_"));
   if (place >= 0) return place + 10;
-  if (index === 18) return 7;
-  if (index === 60) return 15;
-  if (index === 71) return 0;
-  if (index >= 77 && index <= 89) return 20;
-  if (index >= 62 && index <= 76 && index !== 75) return 18;
-  if ((index >= 26 && index <= 47) || index === 21) return 2;
-  if ((index >= 17 && index <= 25) || index === 61 || index === 75) return 3;
+  if (id === "P1B") return 7;
+  if (id === "P3") return 15;
+  if (["K5", "K_SOC", "ST2", "V01", "V02", "T03", "E1", "E2", "E3", "P2", "P2_CONT", "E5", "C2", "C3"].includes(id)) return 2;
+  if (["P1A", "ST1", "T01", "D1", "K_LANG", "T02", "L01", "L02", "L03", "D5", "L04", "L05"].includes(id)) return 3;
+  if (/^(ST3|G\d|T04|F0[12]|WRAP\d|G2_FREE)$/.test(id)) return 18;
+  if (/^(P4|R5|POST_START|POST\d+)$/.test(id)) return 20;
   return 0;
 }
 
@@ -347,6 +348,14 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
   const reward =
     ["S5", "S6", "R5", "X2", "G5", "RESULT"].includes(id) || id.endsWith("_TICKET") || id.startsWith("WRAP");
   function render() {
+    const tutorial = tutorials[id];
+    if (tutorial) {
+      const leave = (how: string) => {
+        tm.action(how);
+        next();
+      };
+      return <TutorialScreen data={tutorial} skip={() => leave("skip")} start={() => leave("start")} />;
+    }
     if (movie) return <StoryClip shots={clipFor(id, episode)} caption={t[0]} advance={() => next()} />;
     if (id === "S3")
       return (
@@ -367,7 +376,8 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
       const q = questions[i];
       const label = review ? "คำตอบและเหตุผล" : post ? "ลองนำทางเอง" : "ก่อนเดินทาง";
       return (
-        <section className="ff-quiz">
+        <section className="ff-quiz kit-panel">
+          <GoldCorners />
           <p>{edge ? t[11] : label + " · ข้อ " + (i + 1) + " / 10"}</p>
           {!edge && (
             <div className="ff-row">
@@ -565,6 +575,7 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
             </div>
           )}
           <section className={"ff-panel" + (brief ? " ff-mission" : "")}>
+            <GoldCorners small />
             {brief ? (
               <header className="wo-head">
                 <small>ภารกิจ {brief[0]} / 10 · ช่วยหมวยสื่อสาร</small>
@@ -597,6 +608,7 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
                         choose(j);
                       }}
                     >
+                      <span className="ff-count" style={{ backgroundImage: `url(/figma/food/youtiao-${j + 1}.webp)` }} />
                       <Zh zh={word.zh} py={word.py} inline size="md" />
                       <small>{t[6 + j * 2]}</small>
                     </button>
@@ -701,6 +713,7 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
     if (id === "E2")
       return (
         <section className="ff-panel">
+          <GoldCorners />
           <h2>พรเรื่อง{copy.E1[3 + trip.wish!]}</h2>
           <label>
             {t[3]}
@@ -760,7 +773,7 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
             {t[2]}
           </div>
           {action("เก็บลงบัตร", () =>
-            next(n <= 46 ? "C3" : n <= 55 ? "SHICHAHAI_PRE" : "P3", { tickets: [...trip.tickets, place] }),
+            next(({ WANG: "C3", SUMMER: "C3", NANLUO: "SHICHAHAI_PRE", TSINGHUA: "SHICHAHAI_PRE", SHICHAHAI: "P3" } as const)[place], { tickets: [...trip.tickets, place] }),
           )}
         </>
       );
@@ -789,6 +802,7 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
       const labels = Array.from({ length: 9 }, (_, i) => (i === 8 ? "ข้าวโพด" : t[4 + i * 2]));
       return (
         <section className="ff-panel">
+          <GoldCorners />
           <h2>{t[1]}</h2>
           <p>{t[2]}</p>
           <div className="ff-row ff-food">
@@ -810,7 +824,8 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
               </button>
             ))}
             <div className="ff-plate" aria-live="polite">
-              <div>{picked.map(i=><span key={i}>{image(27+i)}</span>)}</div>
+              {/* On the wrapper every ingredient is already minced or chopped. */}
+              <div>{picked.map((i) => <span key={i} className="ff-chopped" style={{ backgroundImage: `url(${chopped[i]})` }} />)}</div>
               {picked.map((i) => labels[i]).join(" · ") || "ยังไม่ได้เลือกวัตถุดิบ"}
             </div>
           </div>
@@ -831,27 +846,12 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
     }
     if (id.startsWith("WRAP")) {
       const step = +id.slice(-1);
-      // Figma has cut/filled art only for the pork + cabbage filling (pink and green). Any other filling shows its
-      // own ingredient photos instead of a wrong picture. Missing art is listed in docs/FULL_WEBSITE_AUDIT.md.
-      const homeStyle = trip.filling.length > 0 && trip.filling.every((v) => v <= 1);
-      const filling = homeStyle ? (
-        image(step === 1 ? 22 : 26)
-      ) : (
-        <div className="ff-filling" role="img" aria-label={"ไส้ที่เลือก: " + trip.filling.map(foodName).join(" · ")}>
-          {trip.filling.map((v) => (
-            <span key={v}>{image(27 + v)}</span>
-          ))}
-        </div>
-      );
       return (
         <WrapStep
           key={id}
           step={step}
-          t={t}
-          trip={trip}
+          filling={trip.filling}
           tm={tm}
-          image={image}
-          filling={filling}
           back={step > 1 ? () => next(step === 5 ? "WRAP4" : screens[n - 1]) : undefined}
           next={() =>
             step === 5 ? next(trip.filling.some((v) => v >= 5 && v <= 7) ? "G4" : "G5") : next()
@@ -863,7 +863,8 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
       return (
         <div className="ff-panel">
           <h2>{t[1]}</h2>
-          {image(19)}
+          <GoldCorners />
+          <span className="ff-image" style={{ backgroundImage: `url(${dumpling(trip.filling, "cut") ?? "/figma/dumpling/result-bad.webp"})` }} />
           <p>{t[2]}</p>
           <p>{t[5]}</p>
           <div className="ff-row">
@@ -876,7 +877,7 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
       return (
         <>
           <h2>{zt(t[0])}</h2>
-          {image(16)}
+          <span className="ff-image" style={{ backgroundImage: "url(/figma/dumpling/result-good.webp)" }} />
           <p>{zt(t[1])}</p>
           <p>{zt(t[2])}</p>
           {action(t[3])}
@@ -903,14 +904,22 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
       </>
     );
   }
+  const art = sceneArt(id);
+  // Screens whose own panel already carries the gold corners do not repeat them on the stage.
+  const framed = !tutorials[id] && !/^(PRE|POST\d|REVIEW|WRAP|L\d|F0|G2|G4|D1|E1|E2|E3)/.test(id);
   return (
     <div
       data-screen={id}
+      data-art={art?.on}
       className={"ff-stage " + (movie ? "ff-play" : reward ? "ff-glow" : "")}
-      style={{ backgroundImage: reward || movie ? undefined : "url(" + path(background(id)) + ")" }}
+      style={{
+        backgroundImage: reward || movie ? undefined : "url(" + path(background(id)) + ")",
+        ...(art && { "--scene-art": `url(${art.src})`, "--scene-art-opacity": art.opacity }),
+      } as React.CSSProperties}
     >
       {render()}
+      {art?.on === "stage" && <span className="ff-art" aria-hidden="true" />}
+      {framed && <GoldCorners small={movie} />}
     </div>
   );
 }
-

@@ -14,7 +14,7 @@ describe("final Flow", () => {
   });
 
   it("only resumes on an actual stage with the corresponding answer count", () => {
-    expect(new Set(screens).size).toBe(102);
+    expect(new Set(screens).size).toBe(106);
     for (const screen of ["S1", "S2", "D3", "PRE2", "RESULT", "X2"]) {
       expect(progress.safeParse({ ...emptyTrip, screen }).success).toBe(false);
     }

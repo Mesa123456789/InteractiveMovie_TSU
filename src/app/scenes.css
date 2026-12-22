@@ -61,15 +61,6 @@ button.zh-tap:active { background: #e3c77d33; }
   background: #2a1d14f7;
   box-shadow: var(--lift);
 }
-.ff-corner {
-  position: absolute;
-  width: clamp(32px, 3.6vw, 51px);
-  pointer-events: none;
-}
-.ff-corner-tl { top: 15px; left: 15px; }
-.ff-corner-tr { top: 15px; right: 15px; transform: scaleX(-1); }
-.ff-corner-bl { bottom: 15px; left: 15px; transform: scaleY(-1); }
-.ff-corner-br { bottom: 15px; right: 15px; transform: scale(-1); }
 .ff-window > h2 {
   color: var(--paper-light);
   font-family: var(--font-display);
@@ -371,55 +362,5 @@ button.zh-tap:active { background: #e3c77d33; }
 .ff-badge-card { position: relative; isolation: isolate; }
 .ff-badge-card > .ff-wish-flash { width: 70vmin; top: 50%; z-index: -1; }
 
-/* Dumpling wrap (wrap-2): art on the left, the player's decision on the right, inside the Figma step layout. */
-.ff-wrap-stage { display: flex; gap: clamp(16px, 3vw, 48px); align-items: center; justify-content: center; width: min(1040px, 92vw); }
-.ff-wrap-stage .ff-wrap { position: relative; flex: 0 0 min(440px, 42vw); }
-.ff-wrap-panel { display: grid; gap: 18px; flex: 1; max-width: 520px; }
-.ff-wrap-q { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
-.ff-wrap-q legend { color: var(--paper-light); font-size: clamp(17px, 1.4vw, 20px); margin-bottom: 10px; }
-.ff-wrap-q [role="radiogroup"] { display: flex; flex-wrap: wrap; gap: 10px; }
-.ff-wrap-q .ff-paper { padding: 12px 18px; min-height: 48px; }
-.ff-wrap-q small { color: var(--paper-light); opacity: 0.78; }
-.ff-pleat-btn b { font-variant-numeric: tabular-nums; margin-left: 6px; }
-.ff-pleats { position: absolute; inset: auto 18% 26% 18%; height: 18px; pointer-events: none; }
-.ff-pleats i {
-  position: absolute;
-  left: calc(var(--i) / var(--n) * 100%);
-  width: 10px;
-  height: 18px;
-  border-left: 2px solid #c9a46a;
-  border-radius: 50% 0 0 50%;
-  animation: pleat-in 0.35s var(--ease-out) both;
-}
-@keyframes pleat-in { from { opacity: 0; scale: 0.4; } }
-.ff-cut { justify-self: start; }
-.ff-wrap-result { background: var(--paper-light); color: var(--ink, #2a1d14); border-left: 8px solid var(--gold, #b28b3a); border-radius: 12px; padding: 14px 18px; }
-.ff-wrap-result strong { font-size: 20px; }
-.ff-wrap-result p { margin: 4px 0 0; }
-.ff-filling {
-  display: grid;
-  grid-auto-flow: column;
-  place-content: center;
-  gap: 4%;
-  height: 30dvh;
-  padding: 6%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #fff4df 70%, #f2dfbd 96%, transparent 100%);
-}
-.ff-filling span { width: clamp(70px, 9vw, 120px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 4px 0 #1a120c33; }
-.ff-filling .ff-image { height: 100%; }
-@media (max-width: 760px) {
-  .ff-wrap-stage { flex-direction: column; }
-  .ff-wrap-stage .ff-wrap { flex-basis: auto; width: 78vw; }
-  .ff-wrap .ff-image, .ff-filling { height: 24dvh; }
-}
-.ff-stage[data-screen^="WRAP"] > .ff-row:last-child { flex-flow: row nowrap; justify-content: center; gap: 14px; }
-.ff-stage[data-screen^="WRAP"] > .ff-row:last-child .action { width: auto; }
-.ff-wrap-q legend { text-align: left; }
-.ff-wrap-panel { justify-items: start; }
 .ff-paper[aria-checked="true"] { animation: select-pop var(--dur-ui) var(--ease-out); }
-@media (max-width: 760px) {
-  .ff-stage[data-screen^="WRAP"] > .ff-row:last-child { width: 100%; }
-  .ff-stage[data-screen^="WRAP"] > .ff-row:last-child .action { min-width: 0; flex: 1 1 0; }
-}
 .ff .ff-wish, .ff .ff-wish:hover, .ff .ff-wish:focus-visible { box-shadow: none; background: none; }

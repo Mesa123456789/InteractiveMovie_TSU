@@ -63,7 +63,7 @@ describe("final-flow telemetry", () => {
     r.start(true);
     r.action("fill_more"); r.action("fold_half"); r.action("pinch_edge"); r.outcome("sealed");
     const patch = r.withTelemetry({ ...base, screen: "WRAP3" });
-    expect(patch.telemetry!.WRAP3).toMatchObject({ actions: ["fill_more", "fold_half", "pinch_edge"], outcome: "sealed", minigameVersion: "wrap-2" });
+    expect(patch.telemetry!.WRAP3).toMatchObject({ actions: ["fill_more", "fold_half", "pinch_edge"], outcome: "sealed", minigameVersion: "wrap-3" });
     expect(patch.contentVersion).toBeUndefined();
     expect(createScreenRecorder("S3", () => 0).withTelemetry({ ...emptyTrip }).contentVersion).toBe(finalContentVersion);
   });

@@ -3,20 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { cinemaEase } from "@/lib/motion";
+import { GoldCorners } from "@/components/ui/GoldCorners";
 import { GoldenBloom, Sparkles } from "@/components/ui/GoldenBloom";
 
 /** Order matches copy.E1[3..8] and trip.wish (0–5). Art: Figma "ป้ายขอพร 176×310" (651:6911–651:7451). */
 export const wishTags = ["health", "work", "study", "relation", "discover", "private"] as const;
 export const wishArt = (i: number, selected = false) => `/figma/wish/${wishTags[i]}${selected ? "-selected" : ""}.svg`;
 
-/** Figma "game window": wood panel, 2px gold line, 回纹 corners. */
+/** Figma "game window": wood panel, gold line and the gold filigree corners. */
 export function GameWindow({ className = "", children }: { className?: string; children: React.ReactNode }) {
   return (
     <section className={"ff-window " + className}>
-      {["tl", "tr", "bl", "br"].map((corner) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={corner} className={"ff-corner ff-corner-" + corner} src="/figma/ui/corner-huiwen.svg" alt="" aria-hidden="true" />
-      ))}
+      <GoldCorners />
       {children}
     </section>
   );

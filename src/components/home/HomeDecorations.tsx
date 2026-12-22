@@ -15,89 +15,21 @@ const particles = [
   { x: "91%", y: "32%", s: 2.5, d: "6.7s", delay: "2.1s" },
 ];
 
-function PlumBranch({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 320 220" fill="none" aria-hidden="true">
-      <defs>
-        <radialGradient id="plum-petal" cx="40%" cy="35%" r="65%">
-          <stop offset="0%" stopColor="#ffd7df" />
-          <stop offset="55%" stopColor="#ea7b91" />
-          <stop offset="100%" stopColor="#9c2238" />
-        </radialGradient>
-        <radialGradient id="plum-petal-soft" cx="45%" cy="40%" r="65%">
-          <stop offset="0%" stopColor="#ffe5ea" />
-          <stop offset="65%" stopColor="#e88a9d" />
-          <stop offset="100%" stopColor="#b03349" />
-        </radialGradient>
-      </defs>
-      {/* Branch */}
-      <path d="M-10 30 C44 48 92 42 146 66 C188 84 226 78 272 52" stroke="#421c19" strokeWidth="5.5" strokeLinecap="round" />
-      <path d="M74 48 C96 76 124 102 162 114" stroke="#421c19" strokeWidth="3.5" strokeLinecap="round" />
-      <path d="M168 68 C194 48 214 26 238 14" stroke="#421c19" strokeWidth="2.8" strokeLinecap="round" />
-      <path d="M18 39 C40 68 48 96 36 126" stroke="#421c19" strokeWidth="2.4" strokeLinecap="round" />
-
-      {/* Blossom cluster helper */}
-      {[
-        { x: 58, y: 42, scale: 1.08, rot: -12 },
-        { x: 118, y: 54, scale: 0.92, rot: 22 },
-        { x: 158, y: 110, scale: 0.85, rot: 8 },
-        { x: 196, y: 44, scale: 1.02, rot: -18 },
-        { x: 256, y: 56, scale: 0.8, rot: 30 },
-        { x: 38, y: 98, scale: 0.78, rot: -26 },
-      ].map(({ x, y, scale, rot }, idx) => (
-        <g key={idx} transform={`translate(${x} ${y}) rotate(${rot}) scale(${scale})`}>
-          {[0, 72, 144, 216, 288].map((a) => (
-            <ellipse
-              key={a}
-              cx="0"
-              cy="-11"
-              rx="7.5"
-              ry="10.5"
-              fill={idx % 2 === 0 ? "url(#plum-petal)" : "url(#plum-petal-soft)"}
-              transform={`rotate(${a})`}
-              opacity="0.95"
-            />
-          ))}
-          <circle cx="0" cy="0" r="3.2" fill="#781725" />
-          <g stroke="#f8d886" strokeWidth="0.9">
-            <line x1="0" y1="0" x2="0" y2="-6.5" />
-            <line x1="0" y1="0" x2="5.5" y2="-3.5" />
-            <line x1="0" y1="0" x2="-5.5" y2="-3.5" />
-            <line x1="0" y1="0" x2="4" y2="5.5" />
-            <line x1="0" y1="0" x2="-4" y2="5.5" />
-          </g>
-          <g fill="#ffe89d">
-            <circle cx="0" cy="-7" r="1.1" />
-            <circle cx="6" cy="-4" r="1.1" />
-            <circle cx="-6" cy="-4" r="1.1" />
-            <circle cx="4.3" cy="5.8" r="1.1" />
-            <circle cx="-4.3" cy="5.8" r="1.1" />
-          </g>
-        </g>
-      ))}
-
-      {/* Small unopened buds */}
-      <ellipse cx="92" cy="84" rx="4.5" ry="6.5" fill="#d94e67" transform="rotate(-35 92 84)" />
-      <ellipse cx="228" cy="20" rx="4" ry="5.8" fill="#ea7b91" transform="rotate(24 228 20)" />
-      <ellipse cx="14" cy="68" rx="4" ry="6" fill="#d94e67" transform="rotate(15 14 68)" />
-    </svg>
-  );
-}
-
 export function HomeDecorations() {
   return (
+    <>
+    {/* Beijing line-art layers from Figma (S2 · Motion / layers): eave, skyline, clouds, ripples, lantern on a plum branch */}
+    <div className="home-motion" aria-hidden="true">
+      <span className="menu-layer menu-skyline" />
+      <span className="menu-layer menu-ripples" />
+      <span className="menu-layer menu-wisps" />
+      <span className="menu-layer menu-eave" />
+      <span className="menu-layer menu-lantern" />
+    </div>
     <div className="home-decor" aria-hidden="true">
       {/* Ambient glows */}
       <div className="home-glow-center" />
       <div className="home-glow-crimson" />
-
-      {/* Top-left & bottom-right plum blossoms */}
-      <div className="plum-corner plum-corner-tl">
-        <PlumBranch className="plum-svg" />
-      </div>
-      <div className="plum-corner plum-corner-br">
-        <PlumBranch className="plum-svg" />
-      </div>
 
       {/* Floating plum petals */}
       <span className="plum-petal plum-petal-1" />
@@ -144,5 +76,6 @@ export function HomeDecorations() {
         <path d="M0 58 C240 28 450 84 740 68 C1000 54 1180 32 1460 62 C1690 86 1810 42 1920 52" stroke="url(#wave-gold-line)" strokeWidth="0.9" strokeOpacity="0.55" />
       </svg>
     </div>
+    </>
   );
 }

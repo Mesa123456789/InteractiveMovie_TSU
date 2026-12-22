@@ -31,7 +31,7 @@ test("final Flow · complete trip, retry, tickets, restore and export", async ({
       continue;
     }
     const id = (await stage.getAttribute("data-screen")) as string;
-    if (["PRE1", "S5", "S6", "L01", "D5", "E1", "E5", "F02", "WRAP1", "WRAP3", "WRAP5", "R5", "X2"].includes(id)) {
+    if (["PRE1", "S5", "S6", "L01", "D5", "T01", "T02", "T03", "T04", "D1", "E1", "E5", "F02", "WRAP1", "WRAP2", "WRAP3", "WRAP4", "WRAP5", "G5", "R5", "X2"].includes(id)) {
       if (["S5", "S6", "D5", "E5", "R5", "X2"].includes(id)) await page.waitForTimeout(1800);
       await page.screenshot({ path: info.outputPath(id + ".png") });
       await page.setViewportSize({ width: 390, height: 844 });
@@ -91,18 +91,34 @@ test("final Flow · complete trip, retry, tickets, restore and export", async ({
       if (id === "F01" || id === "G2_FREE") await choose(0, 1);
       if (id === "F02") await choose(2, 8);
       if (id === "F03") await choose(3);
-      // Dumpling wrap: the player decides every step; nothing is unlocked until a choice is made.
-      if (id === "WRAP1" || id === "WRAP5") await expect(stage.locator("button.action.primary")).toBeDisabled();
+      // Dumpling wrap v3: the button opens only after the movement itself.
+      if (id.startsWith("WRAP")) await expect(stage.locator("button.action.primary")).toBeDisabled();
+      const drag = async (from: string, to: string) => {
+        const a = (await stage.locator(from).boundingBox())!, b = (await stage.locator(to).boundingBox())!;
+        await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 12 });
+        await page.mouse.up();
+      };
       if (id === "WRAP1") {
-        await stage.getByRole("radio", { name: "1 ช้อน" }).click();
-        await stage.getByRole("radio", { name: "กลางแผ่นแป้ง" }).click();
+        // A drop outside the circle springs back and changes nothing.
+        await drag(".wrap-fill", ".wrap-foot");
+        await expect(stage.locator("button.action.primary")).toBeDisabled();
+        await drag(".wrap-fill", ".wrap-target");
       }
-      if (id === "WRAP2") await stage.getByRole("radio").first().click();
-      if (id === "WRAP3") for (let i = 0; i < 3; i++) await stage.locator(".ff-pleat-btn").click();
-      if (id === "WRAP4") await stage.getByRole("radio").first().click();
+      if (id === "WRAP2" || id === "WRAP5") await drag(".wrap-point", ".wrap-target");
+      if (id === "WRAP3") for (let i = 0; i < 4; i++) await stage.locator('.wrap-point[data-state="now"]').click();
+      if (id === "WRAP4")
+        for (let i = 1; i <= 3; i++) {
+          const box = (await stage.locator('.wrap-point[data-state="now"]').boundingBox())!;
+          await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+          await page.mouse.down();
+          await expect(stage.locator(".wrap-goal strong")).toHaveText(i < 3 ? `${i} / 3 จุด` : "ครบทุกจุดแล้ว");
+          await page.mouse.up();
+        }
       if (id === "WRAP5") {
-        await stage.locator(".ff-cut").click();
-        await expect(stage.locator(".ff-wrap-result")).toContainText("ทรงสวย ปิดสนิท");
+        await expect(stage.locator("h2")).toHaveText("เกี๊ยวของคุณพร้อมแล้ว!");
+        await expect(stage.locator(".wrap-dough img")).toHaveAttribute("src", /pork-cabbage-5-cut/);
       }
       await button();
     }
@@ -117,12 +133,15 @@ test("final Flow · complete trip, retry, tickets, restore and export", async ({
   expect(Object.keys(trip.results)).toHaveLength(10);
   expect(trip.tickets).toEqual(["WANG", "NANLUO", "SHICHAHAI"]);
   expect(JSON.stringify(trip)).not.toContain("private");
-  expect(trip.telemetry.WRAP3.actions).toContain("pleat-3");
-  expect(trip.telemetry.WRAP5.outcome).toBe("sealed");
+  expect(trip.telemetry.WRAP3.actions).toEqual(["w3-pinch-1", "w3-pinch-2", "w3-pinch-3", "w3-pinch-4"]);
+  expect(trip.telemetry.WRAP1.actions).toEqual(["w3-miss", "w3-fill"]);
+  expect(trip.telemetry.WRAP5.outcome).toBe("wrapped");
+  // Tutorials are never assessed.
+  for (const id of ["T01", "T02", "T03", "T04"]) expect(trip.telemetry[id].before.submissions).toBeUndefined();
   // Research telemetry: versions stamped, and L01 (wrong first, then right) splits behaviour around the feedback.
-  expect(trip.contentVersion).toBe("final-2026.12.18");
+  expect(trip.contentVersion).toBe("final-2026.12.22");
   expect(trip.telemetry.L01.minigameVersion).toBe("sentence-2");
-  expect(trip.telemetry.WRAP5.minigameVersion).toBe("wrap-2");
+  expect(trip.telemetry.WRAP5.minigameVersion).toBe("wrap-3");
   expect(trip.telemetry.L01.before.submissions).toHaveLength(1);
   expect(trip.telemetry.L01.after.submissions).toHaveLength(1);
   expect(trip.telemetry.L01.feedbackViews).toBeGreaterThanOrEqual(1);
