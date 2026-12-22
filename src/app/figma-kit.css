@@ -285,6 +285,34 @@
   .ff .kit-actions .action { flex: 1 1 0; min-width: 0; }
   .ff-quiz.kit-panel { padding: 34px 12px 20px; }
 }
+/* Decisions made before each movement */
+.wrap-choice { width: 100%; margin: 0; padding: 0; border: 0; }
+.wrap-choice legend { width: 100%; padding: 0 0 5px; font-size: clamp(14px, 1.3vw, 19px); font-weight: 600; text-align: center; }
+.wrap-choice > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.ff .wrap-choice button { flex: 0 1 auto; min-height: 34px; margin: 0; padding: 4px 11px; border: 2px solid var(--gold-base); border-radius: 10px; background: var(--paper-light); color: var(--text-ink); font-size: clamp(13px, 1.2vw, 17px); }
+.ff .wrap-choice button[aria-checked="true"] { background: var(--jade-base); color: var(--paper-light); border-color: #61c59d; }
+.ff .wrap-choice button:is(:hover, :focus-visible) { outline: none; border-color: #f4cd70; box-shadow: 0 0 10px 2px #ffc75780; }
+.wrap:is([data-step="1"], [data-step="4"]) .wrap-how h3 { display: none; }
+.wrap-pleats { display: flex; gap: 8px; margin-top: 8px; }
+.ff .wrap-pleats button { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; }
+.tut-pill { white-space: nowrap; }
+@media (max-width: 760px) {
+  .tut-words .tut-pill { padding-inline: 12px; }
+  .wo-card { padding: 6px 3px; }
+  .wo-card .zh-py { font-size: 12px; letter-spacing: -0.01em; }
+}
+/* The dim layer behind the reward text fades out instead of ending in a rectangle. */
+.completion:not([data-overlay])::before { position: absolute; inset: -12% -8%; background: radial-gradient(closest-side, #0b0705d9 0%, #0b0705a6 60%, transparent 100%); }
+.wrap-pile[data-amount="0"] { width: 26%; }
+.wrap-pile[data-amount="2"] { width: 56%; }
+.wrap-pile[data-place="1"], .wrap-target-fill[data-place="1"] { left: 67%; }
+.wrap-pile[data-amount="2"][data-place="1"] { left: 61%; width: 46%; }
+.wrap-target-fold[data-fold="1"] { left: 36%; top: 40%; width: 28%; height: 18%; }
+.wrap-fill[data-amount="0"] .wrap-pile { scale: 0.7; }
+.wrap-fill[data-amount="2"] .wrap-pile { scale: 1.2; }
+.ff .wrap[data-step="1"] .wrap-fill { width: min(170px, 60%); }
+@media (max-width: 760px) { .ff .wrap-choice button { min-height: 44px; } }
+
 /* Short landscape phones */
 @media (max-height: 520px) and (min-width: 761px) {
   .wrap { height: auto; grid-template-rows: auto auto minmax(170px, auto) auto auto; }
@@ -311,3 +339,59 @@
 .ff-mission .ff-links > button:first-child { padding-left: 30px; background: url("/figma/icon/speaker-gold.svg") left center / 24px no-repeat; }
 .ff-mission .ff-links > button + button::before { order: -2; }
 .ff-mission .ff-links > button.ff-hint::after { content: ""; order: -1; width: 24px; height: 24px; margin-right: 6px; background: var(--gold-light); mask: url("/figma/icon/hint.svg") center / contain no-repeat; }
+/* On framed stages the close button sits in the hollow of the corner ornament instead of on top of it. */
+@media (min-width: 761px) { .ff:has(.ff-stage > .gold-corners) .ff-close { top: 44px; right: 44px; } }
+/* The bloom is wider than its box: fade it out before the edge so no rectangle shows. */
+.golden-bloom { mask: radial-gradient(closest-side, #000 45%, transparent); }
+
+/* ── Framed notices (S3, POST_START) and the how-to page (G1) ─────── */
+.ff-notice { width: min(720px, 100%); padding-block: clamp(36px, 7dvh, 72px); text-align: center; }
+.ff-notice .ff-row { margin-top: 10px; }
+.ff-howto { width: min(1220px, 100%); text-align: center; }
+.ff-howto .ff-guide > .ff-paper { position: relative; }
+.ff-step-no {
+  position: absolute; top: 8px; left: 8px; z-index: 1; display: grid; place-items: center; width: 28px; aspect-ratio: 1;
+  border-radius: 50%; background: var(--jade); color: var(--paper-light); font-style: normal; font-weight: 700; font-size: 15px;
+}
+
+/* ── Invitation before a minigame (ST1–ST3): title, Muay's line in a box, one button ── */
+.ff-invite { display: grid; justify-items: center; gap: clamp(14px, 2.6dvh, 26px); width: min(820px, 100%); margin-top: auto; padding-bottom: clamp(16px, 5dvh, 56px); text-align: center; }
+.ff-invite > h2 { font-size: clamp(28px, 3.4vw, 50px); color: #fff4da; text-shadow: 0 2px 18px #000a; }
+.ff-invite .ff-dialog { width: 100%; min-width: 0; margin-top: 0; padding: clamp(16px, 2.6dvh, 26px); gap: 8px; }
+.ff-invite .ff-dialog small { padding: 2px 16px; border-radius: 999px; background: var(--jade); color: var(--paper-light); }
+
+/* ── The shopkeeper's question sits above the panel on the right (D1, L01–L05) ── */
+.ff-stage[data-screen^="L"] > .ff-speech { width: min(420px, 90%); padding: 12px 24px; }
+.ff-stage[data-screen^="L"] > .ff-speech h2 { margin: 0; }
+
+/* ── Writing the wish (E2): the chosen tag on the left, the form on the right ── */
+@media (min-width: 761px) {
+  .ff-prayer { grid-template-columns: clamp(150px, 15vw, 210px) minmax(0, 1fr); column-gap: clamp(28px, 4vw, 60px); justify-items: start; width: min(1000px, 100%); }
+  .ff-prayer > * { grid-column: 2; }
+  .ff-prayer > .gold-corners { grid-area: auto; }
+  .ff-prayer > .ff-wish { grid-column: 1; grid-row: 1 / span 6; align-self: center; width: 100%; }
+}
+.ff-prayer > .ff-wish { margin: 0; animation: none; }
+.ff-prayer .ff-row { flex-direction: row; flex-wrap: wrap; justify-content: start; }
+@media (max-width: 760px) { .ff-prayer > .ff-wish { width: 104px; } .ff-prayer .ff-row { justify-content: center; } }
+.ff-prayer label { text-align: left; }
+
+/* ── Place tickets: photo, perforated stub and the red arrival seal ── */
+.ff .ff-ticket { position: relative; display: block; width: min(420px, 82vw); padding: 10px; border-radius: 10px; background: var(--paper-light); color: var(--text-ink); text-align: left; filter: drop-shadow(0 14px 26px #0009); 
+  mask: radial-gradient(circle 11px at 0 var(--notch), #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% var(--notch), #0000 97%, #000) right / 51% 100% no-repeat; --notch: calc(100% - 92px); }
+.ff .ff-ticket .ff-image { width: 100%; }
+.ff-ticket-stub { position: relative; display: grid; align-content: center; height: 82px; margin-top: 10px; padding: 0 84px 0 12px; border-top: 2px dashed #b28b3a80; }
+.ff-ticket-stub b { font-size: clamp(18px, 1.6vw, 23px); }
+.ff-ticket-stub small { color: #6b5539; font-size: 14px; }
+.ff-ticket-seal {
+  position: absolute; right: 14px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 54px; aspect-ratio: 1; border-radius: 50%;
+  background: #a3282b; color: #fbe9cf; font: 700 27px "Noto Serif SC", "Noto Sans SC", serif; box-shadow: inset 0 0 0 3px #a3282b, inset 0 0 0 4px #fbe9cf99;
+  animation: seal-press 520ms 700ms var(--ease-out) both;
+}
+@keyframes seal-press { from { opacity: 0; scale: 1.9; rotate: -14deg; } to { opacity: 1; scale: 1; rotate: -6deg; } }
+
+/* ── Result (RESULT): the trip title glows in the middle ──────────── */
+.ff-result-token { position: relative; display: grid; place-items: center; width: clamp(120px, 11vw, 170px); --token-w: clamp(120px, 11vw, 170px); }
+.ff-result-token > .golden-bloom { inset: -70%; }
+@media (min-width: 761px) { .ff-panel:is(.ff-notice, .ff-prayer) > .ff-row { display: flex; flex-flow: row wrap; width: auto; } }
+@media (min-width: 761px) { .ff .ff-panel:is(.ff-notice, .ff-prayer) > .ff-row > .action { min-width: 200px; } }

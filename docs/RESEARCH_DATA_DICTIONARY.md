@@ -93,7 +93,7 @@
 | feedbackViews | int | จำนวนครั้งที่ feedback/คำใบ้ปรากฏ | ครั้ง | |
 | actions / outcome | text[] / text | ลำดับ action และผลลัพธ์มินิเกม (เช่น ห่อเกี๊ยว) | – | ไม่มี = ไม่ใช่มินิเกม |
 
-มินิเกมห่อเกี๊ยว `wrap-3` (contentVersion `final-2026.12.22` ขึ้นไป): actions = `w3-fill`, `w3-fold`, `w3-pinch-1..4`, `w3-seal-1..3`, `w3-cut`, `w3-miss` (ลากพลาด) · outcome = `wrapped` · หน้าวิธีเล่น T01–T04: `skip` / `start` · ค่า `amount-N`, `place-N`, `fold-N`, `pleat-N`, `seal-N` มีเฉพาะ `wrap-2`
+มินิเกมห่อเกี๊ยว `wrap-3` (contentVersion `final-2026.12.22` ขึ้นไป) ใช้นิยามเดียวกับ `wrap-2`: `amount-N`, `place-N`, `fold-N`, `pinch` ทุกครั้งที่จีบ, `pleat-N` ตอนไปต่อ, `seal-N` และ outcome `sealed` / `plump` / `light` / `too_full` / `open_edge` ค่าล่าสุดของแต่ละตัวคือคำตอบสุดท้าย · ส่วนที่เพิ่มคือท่าทางหลังตัดสินใจ: `w3-fill`, `w3-fold`, `w3-seal-1..3`, `w3-cut`, `w3-miss` (ลากพลาด) · หน้าวิธีเล่น T01–T04: `skip` / `start` · จำนวนจีบ: `wrap-3` มีจุดนำทาง 4 จุดแรก `wrap-2` ไม่มี จึงควรแยกเวอร์ชันเมื่อวิเคราะห์
 
 ข้อควรระวังในการวิเคราะห์: จำนวนครั้งฟังเสียงเป็นข้อมูลพฤติกรรม ไม่ใช่ตัวชี้วัดความรู้
 

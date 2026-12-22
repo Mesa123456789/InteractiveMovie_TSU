@@ -6,12 +6,16 @@ import { cinemaEase } from "@/lib/motion";
 import { GoldCorners } from "@/components/ui/GoldCorners";
 import { Sparkles } from "@/components/ui/GoldenBloom";
 import { chopped, dumpling, emptyWrapper, icon, type DumplingStage } from "@/data/figma-art";
+import type { Trip } from "./progress";
 import type { ScreenRecorder } from "./telemetry";
+import { maxPleats, outcomeText, wrapChoices, wrapOutcome, wrapQuestions, type WrapChoices, type WrapKey } from "./wrap-choices";
 
 /**
  * Dumpling wrap · "wrap-3" (Figma "Dumpling Minigame v3" 856:3736). Each step is one hand movement on the dough:
  * drag the filling in, drag the edge up, tap the pleats, hold the edge, swipe to cut. Nothing moves on until the
- * movement is done, and a missed drag springs back. Unscored: mission 9 (F03) is the assessed item, so WRAP4 never
+ * movement is done, and a missed drag springs back. Before each movement the player makes the same decisions as in
+ * "wrap-2" (wrap-choices.ts), recorded with unchanged keys and values; none is called right or wrong before the
+ * dumpling is cut. Unscored: mission 9 (F03) is the assessed item, so WRAP4 never
  * says in words what an open edge needs.
  *
  * Every gesture also works from the keyboard (Enter / Space). Positions are percentages of the 600×480 art box.
@@ -19,28 +23,28 @@ import type { ScreenRecorder } from "./telemetry";
 type Point = readonly [number, number];
 type StepText = {
   title: string; sub: string; how: string; cue?: string; icon: Parameters<typeof icon>[0];
-  waiting: string; done: string; doneTitle?: string; doneSub?: string; next: string; goal: DumplingStage;
+  waiting: string; done: string; doneTitle?: string; doneSub?: string; next: string;
 };
 const steps: StepText[] = [
   {
     title: "วางไส้ลงบนแผ่นแป้ง", sub: "ลากไส้ที่เลือกไปวางบนแผ่นแป้ง", how: "ลากไส้ไปยังจุดเป้าหมาย", icon: "drag",
-    waiting: "ยังไม่ได้วางไส้", done: "วางไส้แล้ว", next: "ต่อไป", goal: "filled",
+    waiting: "ยังไม่ได้วางไส้", done: "วางไส้แล้ว", next: "ต่อไป"
   },
   {
-    title: "พับขอบแป้งเข้าหากัน", sub: "แตะขอบด้านล่างแล้วลากขึ้นไปยังตัวรับ", how: "ลากขอบแป้งขึ้นตามลูกศร", cue: "ลากขึ้น ↑", icon: "fold",
-    waiting: "ยังไม่พับ", done: "พับสำเร็จ", doneTitle: "พับแป้งสำเร็จ", doneSub: "ไปสู่ขั้นจีบกันต่อ", next: "เริ่มจีบ", goal: "folded",
+    title: "พับขอบแป้งเข้าหากัน", sub: "เลือกวิธีพับ แล้วลากขอบแป้งไปยังกรอบ", how: "ลากขอบแป้งขึ้นตามลูกศร", cue: "ลากขึ้น ↑", icon: "fold",
+    waiting: "ยังไม่พับ", done: "พับสำเร็จ", doneTitle: "พับแป้งสำเร็จ", doneSub: "ไปสู่ขั้นจีบกันต่อ", next: "เริ่มจีบ"
   },
   {
-    title: "จีบขอบแป้งทีละจุด", sub: "แตะจุดที่สว่างตามลำดับให้ครบ", how: "แตะทีละจุด ไม่ต้องลากข้ามจุด", icon: "pinch",
-    waiting: "0 / 4 จุด", done: "จีบครบแล้ว", next: "ต่อไป", goal: "sealed",
+    title: "จีบขอบแป้งทีละจุด", sub: "แตะจุดที่สว่าง จะจีบกี่จีบก็ได้", how: "จะไม่จีบเลยก็ได้", icon: "pinch",
+    waiting: "ยังไม่จีบ", done: "จีบแล้ว", next: "ต่อไป"
   },
   {
-    title: "ปิดขอบเกี๊ยว", sub: "กดค้างทีละจุดจนวงแสงเต็ม", how: "กดค้างที่จุดบนเกี๊ยว", icon: "hold",
-    waiting: "0 / 3 จุด", done: "ครบทุกจุดแล้ว", next: "ตรวจขอบ", goal: "sealed",
+    title: "ปิดขอบเกี๊ยว", sub: "เลือกสิ่งที่จะทำกับขอบ แล้วลงมือทำ", how: "กดค้างทีละจุดจนวงแสงเต็ม", icon: "hold",
+    waiting: "0 / 3 จุด", done: "ครบทุกจุดแล้ว", next: "ตรวจขอบ"
   },
   {
     title: "ผ่าดูไส้ข้างใน", sub: "ลากผ่านแนวกึ่งกลางของเกี๊ยวเพื่อดูไส้ที่เลือก", how: "ลากลงตามแนวเส้น", cue: "ลากลง ↓", icon: "drag",
-    waiting: "รอผ่าเกี๊ยว", done: "สำเร็จ", doneTitle: "เกี๊ยวของคุณพร้อมแล้ว!", doneSub: "ตรวจผลและเก็บภาพความทรงจำ", next: "ดูผลสูตร", goal: "cut",
+    waiting: "รอผ่าเกี๊ยว", done: "ผ่าแล้ว", next: "ดูผลสูตร"
   },
 ];
 const pills = ["วางไส้", "พับแป้ง", "จีบ", "ปิดขอบ", "ผ่าดูไส้"];
@@ -51,21 +55,23 @@ const holdMs = 900;
 /* eslint-disable @next/next/no-img-element */
 
 /** The dough at one stage. Mixes without their own picture show the player's real ingredients, never another recipe. */
-function Dough({ filling, stage }: { filling: readonly number[]; stage: DumplingStage | "empty" }) {
-  const own = stage === "empty" ? undefined : dumpling(filling, stage);
+function Dough({ filling, stage, choices = {} }: { filling: readonly number[]; stage: DumplingStage | "empty"; choices?: WrapChoices }) {
+  // The Figma picture shows one spoon in the middle. Any other amount or place is drawn from the wrapper and the pile.
+  const plain = (choices.amount ?? 1) === 1 && !choices.place;
+  const own = stage === "empty" || (stage === "filled" && !plain) ? undefined : dumpling(filling, stage);
   if (own) return <img className="wrap-art" src={own} alt="" draggable={false} />;
   if (stage === "folded" || stage === "pleated") return <img className="wrap-art" src={dumpling(filling, "sealed")} alt="" draggable={false} />;
   return (
     <>
       <img className="wrap-art" src={emptyWrapper} alt="" draggable={false} />
-      {stage !== "empty" && <Pile filling={filling} />}
+      {stage !== "empty" && <Pile filling={filling} choices={stage === "filled" ? choices : undefined} />}
     </>
   );
 }
 
-function Pile({ filling }: { filling: readonly number[] }) {
+function Pile({ filling, choices }: { filling: readonly number[]; choices?: WrapChoices }) {
   return (
-    <span className="wrap-pile" data-count={Math.min(filling.length, 9)} style={{ "--n": Math.max(filling.length, 2) } as React.CSSProperties}>
+    <span className="wrap-pile" data-amount={choices?.amount} data-place={choices?.place} data-count={Math.min(filling.length, 9)} style={{ "--n": Math.max(filling.length, 2) } as React.CSSProperties}>
       {filling.map((v) => <img key={v} src={chopped[v]} alt="" draggable={false} />)}
     </span>
   );
@@ -175,8 +181,25 @@ function HoldPoint({ index, state, done }: { index: number; state: "done" | "now
   );
 }
 
-export function WrapStep({ step, filling, tm, next, back }: {
+/** One decision. Nothing marks an option as right or wrong. */
+function Choice({ label, options, value, disabled, choose }: {
+  label: string; options: readonly string[]; value?: number; disabled: boolean; choose: (i: number) => void;
+}) {
+  return (
+    <fieldset className="wrap-choice" disabled={disabled}>
+      <legend>{label}</legend>
+      <div role="radiogroup" aria-label={label}>
+        {options.map((o, i) => (
+          <button key={o} type="button" role="radio" aria-checked={value === i} onClick={() => choose(i)}>{o}</button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function WrapStep({ step, trip, filling, tm, next, back }: {
   step: number;
+  trip: Trip;
   filling: readonly number[];
   tm: ScreenRecorder;
   next: () => void;
@@ -184,16 +207,35 @@ export function WrapStep({ step, filling, tm, next, back }: {
 }) {
   const t = steps[step - 1];
   const [count, setCount] = useState(0);
-  const total = step === 3 ? pleatPoints.length : step === 4 ? sealPoints.length : 1;
-  const done = count >= total;
+  const [values, setValues] = useState<WrapChoices>({});
+  const questions = wrapQuestions[step as keyof typeof wrapQuestions] ?? [];
+  const ready = questions.every((q) => values[q.key] !== undefined);
+  const saved = wrapChoices(trip);
+  // A step that is played again starts undecided, so the old answer of this same step is not shown.
+  const choices: WrapChoices = step === 1 ? values : step === 4 ? { ...saved, seal: values.seal } : saved;
+  const leftOpen = step >= 4 && choices.seal === 2;
+  const total = step === 3 ? maxPleats : step === 4 ? sealPoints.length : 1;
+  const done = (step === 4 && leftOpen) || count >= total;
+  const canLeave = done || step === 3;
+  const set = (key: WrapKey, i: number) => {
+    if (values[key] === i) return;
+    if (values[key] !== undefined) {
+      tm.change();
+      setCount(0);
+    }
+    tm.action(key + "-" + i);
+    setValues({ ...values, [key]: i });
+  };
+  const outcome = wrapOutcome(saved);
+  const [head, body] = outcomeText[outcome];
   const target = useRef<HTMLSpanElement>(null);
   const advance = (action: string) => {
-    if (done) return;
+    if (done || !ready) return;
     tm.action(action);
     setCount(count + 1);
     if (step === 5) {
       tm.feedback();
-      tm.outcome("wrapped");
+      tm.outcome(outcome);
     }
   };
   const drag = useDrag(
@@ -204,18 +246,19 @@ export function WrapStep({ step, filling, tm, next, back }: {
   const stage: DumplingStage | "empty" =
     step === 1 ? (done ? "filled" : "empty")
     : step === 2 ? (done ? "folded" : "filled")
-    : step === 3 ? (done ? "sealed" : count >= 2 ? "pleated" : "folded")
-    : step === 4 ? "sealed"
-    : done ? "cut" : "sealed";
-  const status = done ? t.done : total > 1 ? `${count} / ${total} จุด` : t.waiting;
+    : step === 3 ? (count >= pleatPoints.length ? "sealed" : count >= 2 ? "pleated" : "folded")
+    : step === 5 && done ? "cut" : leftOpen ? "pleated" : "sealed";
+  const status = step === 3 ? (count ? `${count} จีบ` : t.waiting)
+    : step === 4 && leftOpen ? "ปล่อยขอบไว้"
+    : done ? t.done : !ready ? "เลือกก่อนลงมือทำ" : total > 1 ? `${count} / ${total} จุด` : t.waiting;
   const pointState = (i: number) => (i < count ? "done" : i === count ? "now" : "later");
 
   return (
     <section className="kit-panel wrap" data-step={step} data-done={done} aria-labelledby="wrap-title">
       <GoldCorners />
       <header>
-        <h2 id="wrap-title">{(done && t.doneTitle) || t.title}</h2>
-        <p>{(done && t.doneSub) || t.sub}</p>
+        <h2 id="wrap-title">{step === 5 && done ? head : (done && t.doneTitle) || t.title}</h2>
+        <p>{step === 5 && done ? body : (done && t.doneSub) || t.sub}</p>
       </header>
       <ol className="wrap-steps">
         {pills.map((label, i) => (
@@ -237,24 +280,24 @@ export function WrapStep({ step, filling, tm, next, back }: {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.45, ease: cinemaEase }}
           >
-            <Dough filling={filling} stage={stage} />
+            <Dough filling={filling} stage={stage} choices={choices} />
           </motion.div>
-          {!done && step === 1 && (
-            <span ref={target} className="wrap-target wrap-target-fill" data-active={!!drag.offset || undefined}>วางไส้ตรงนี้</span>
+          {!done && ready && step === 1 && (
+            <span ref={target} className="wrap-target wrap-target-fill" data-place={values.place} data-active={!!drag.offset || undefined}>วางไส้ตรงนี้</span>
           )}
-          {!done && step === 2 && (
+          {!done && ready && step === 2 && (
             <>
-              <span ref={target} className="wrap-target wrap-target-fold" data-active={!!drag.offset || undefined} />
+              <span ref={target} className="wrap-target wrap-target-fold" data-fold={values.fold} data-active={!!drag.offset || undefined} />
               <span className="wrap-arrow wrap-arrow-up" aria-hidden="true" />
               <button type="button" className="wrap-point" data-state="now" style={{ ...at([50, 68.8]), ...shift(drag.offset) }}
                 aria-label="ลากขอบแป้งขึ้น" {...drag.handlers}>1</button>
             </>
           )}
-          {!done && step === 3 && pleatPoints.map((p, i) => (
+          {step === 3 && count < pleatPoints.length && pleatPoints.map((p, i) => (
             <button key={i} type="button" className="wrap-point" data-state={pointState(i)} style={at(p)} disabled={i !== count}
-              aria-label={`จีบจุดที่ ${i + 1}`} onClick={() => advance("w3-pinch-" + (i + 1))}>{i < count ? "✓" : i + 1}</button>
+              aria-label={`จีบจุดที่ ${i + 1}`} onClick={() => advance("pinch")}>{i < count ? "✓" : i + 1}</button>
           ))}
-          {!done && step === 4 && sealPoints.map((_, i) => (
+          {!done && ready && step === 4 && sealPoints.map((_, i) => (
             <HoldPoint key={i} index={i} state={pointState(i)} done={() => advance("w3-seal-" + (i + 1))} />
           ))}
           {!done && step === 5 && (
@@ -271,33 +314,47 @@ export function WrapStep({ step, filling, tm, next, back }: {
 
       <aside className="wrap-how">
         <h3><img src={icon(t.icon)} alt="" /> วิธีทำ</h3>
-        <p>{done ? "ทำขั้นตอนนี้เรียบร้อยแล้ว" : t.how}</p>
-        {done ? <span className="wrap-tick" aria-hidden="true">✓</span> : t.cue && <strong>{t.cue}</strong>}
-        {!done && step === 1 && (
-          <button type="button" className="wrap-fill" style={shift(drag.offset)} data-dragging={!!drag.offset || undefined}
+        {questions.map((q) => (
+          <Choice key={q.key} label={q.label} options={q.options} value={values[q.key]} disabled={done && !leftOpen}
+            choose={(i) => set(q.key, i)} />
+        ))}
+        {ready && !leftOpen && <p>{done ? "ทำขั้นตอนนี้เรียบร้อยแล้ว" : t.how}</p>}
+        {step === 3 && (
+          <div className="wrap-pleats">
+            <button type="button" className="ff-paper" disabled={done} onClick={() => advance("pinch")}>จีบ <b>{count}</b></button>
+            <button type="button" className="ff-paper" disabled={!count} onClick={() => { tm.change(); setCount(0); }}>เริ่มจีบใหม่</button>
+          </div>
+        )}
+        {step === 5 && (done ? <span className="wrap-tick" aria-hidden="true">✓</span> : <strong>{t.cue}</strong>)}
+        {!done && ready && step === 1 && (
+          <button type="button" className="wrap-fill" data-amount={values.amount} style={shift(drag.offset)} data-dragging={!!drag.offset || undefined}
             aria-label="ลากไส้ที่เลือกไปวางบนแผ่นแป้ง" {...drag.handlers}>
             <Pile filling={filling} />
             <small>ไส้ที่เลือกไว้</small>
           </button>
         )}
-        {!done && total > 1 && (
+        {!done && ready && step === 4 && (
           <ul aria-hidden="true">
             {Array.from({ length: total }, (_, i) => <li key={i} data-done={i < count || undefined}>{i < count ? "✓" : i + 1}</li>)}
           </ul>
         )}
       </aside>
       <aside className="wrap-goal">
-        <div className="wrap-mini" aria-hidden="true"><Dough filling={filling} stage={t.goal} /></div>
+        {/* Figma shows the wanted result here. It would point at one answer, so this shows the player's own dumpling. */}
+        <div className="wrap-mini" aria-hidden="true"><Dough filling={filling} stage={stage} choices={choices} /></div>
         <div>
-          <h3>ผลที่ต้องการ</h3>
+          <h3>เกี๊ยวของคุณ</h3>
           <strong role="status">{status}</strong>
         </div>
       </aside>
 
-      <p className="wrap-foot">{done ? "ทำขั้นตอนนี้เรียบร้อยแล้ว" : "ลงมือทำก่อนจึงจะไปขั้นถัดไปได้"}</p>
+      <p className="wrap-foot">{canLeave ? "ไปขั้นถัดไปได้แล้ว" : ready ? "ลงมือทำก่อนจึงจะไปขั้นถัดไปได้" : "เลือกก่อน แล้วลงมือทำ"}</p>
       <div className="kit-actions">
         {back && <button className="action kit-dark" onClick={back}>ย้อนกลับ</button>}
-        <button className="action primary" disabled={!done} onClick={next}>{t.next}</button>
+        <button className="action primary" disabled={!canLeave} onClick={() => {
+          if (step === 3) tm.action("pleat-" + count);
+          next();
+        }}>{t.next}</button>
       </div>
     </section>
   );

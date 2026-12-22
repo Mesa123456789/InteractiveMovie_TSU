@@ -24,6 +24,7 @@ import { useScreenTelemetry } from "./telemetry";
 import { Card } from "./Card";
 import { TravelerCard, stamps } from "@/components/traveler/TravelerCard";
 import { TitleReward } from "@/components/traveler/TitleReward";
+import { TitleToken } from "@/components/traveler/TitleToken";
 import { CompletionScreen, type Memory } from "@/components/ui/CompletionScreen";
 import { useMovieStore } from "@/stores/useMovieStore";
 import { episodes } from "@/data/episodes";
@@ -239,6 +240,18 @@ function EpisodeReward({ trip, name, playerId, episodes: list, actions }: {
   );
 }
 
+/** Figma S3 / POST_START: a small framed notice in the middle of the scene. */
+function Notice({ title, text, children }: { title: string; text: string; children: React.ReactNode }) {
+  return (
+    <section className="ff-panel ff-notice">
+      <GoldCorners small />
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <div className="ff-row">{children}</div>
+    </section>
+  );
+}
+
 type Props = {
   trip: Trip;
   update: (patch: Partial<Trip>) => void;
@@ -359,14 +372,10 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
     if (movie) return <StoryClip shots={clipFor(id, episode)} caption={t[0]} advance={() => next()} />;
     if (id === "S3")
       return (
-        <div className="ff-panel">
-          <h2>{t[0]}</h2>
-          <p>{t[1]}</p>
-          <div className="ff-row">
-            <Link href="/">{t[2]}</Link>
-            {action(t[3])}
-          </div>
-        </div>
+        <Notice title={t[0]} text={t[1]}>
+          <Link className="action secondary" href="/">{t[2]}</Link>
+          {action(t[3])}
+        </Notice>
       );
     if (/^PRE|^POST\d|^REVIEW/.test(id) || id === "F03") {
       const review = id.startsWith("REVIEW"),
@@ -532,7 +541,7 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
                   else next(routes[choice][i]);
                 }}
               >
-                {!mission && image(pics[choice][i])}
+                {image(mission ? background(id) : pics[choice][i])}
                 <strong>
                   <Zh zh={t[2 + 3 * i]} py={t[3 + 3 * i]} inline />
                 </strong>
@@ -546,13 +555,14 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
     }
     if (id.startsWith("ST"))
       return (
-        <div className="ff-dialog">
-          <small>{t[4]}</small>
-          <h2>
+        <div className="ff-invite">
+          <h2>{t[3]}</h2>
+          <div className="ff-dialog">
+            <small>{t[4]}</small>
             <Zh zh={t[5]} py={t[6]} size="lg" />
-          </h2>
-          <p>{t[7]}</p>
-          {action(t[3])}
+            <p>{t[7]}</p>
+          </div>
+          {action("เริ่มเล่น")}
         </div>
       );
     if (id === "D1" || id.startsWith("L")) {
@@ -565,24 +575,19 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
       const sentence = practice ? "" : answer.map((k) => t[5 + k * 3]).join("");
       return (
         <>
-          {practice && (
-            <div className="ff-speech">
-              <ZhText>{t[13]}</ZhText>
-              <h2>
-                <Zh zh={t[offset]} py={t[offset + 1]} size="lg" />
-              </h2>
-              <p>{t[offset + 2]}</p>
-            </div>
-          )}
+          <div className="ff-speech">
+            {practice && <ZhText>{t[13]}</ZhText>}
+            <h2>
+              <Zh zh={t[offset]} py={t[offset + 1]} size="lg" />
+            </h2>
+            <p>{t[offset + 2]}</p>
+          </div>
           <section className={"ff-panel" + (brief ? " ff-mission" : "")}>
             <GoldCorners small />
             {brief ? (
               <header className="wo-head">
                 <small>ภารกิจ {brief[0]} / 10 · ช่วยหมวยสื่อสาร</small>
-                <div className="wo-ask">
-                  <Zh zh={t[0]} py={t[1]} size="md" />
-                  <span>{t[2]}</span>
-                </div>
+
                 <h2>{t[3]}</h2>
                 <p>{brief[1]}</p>
               </header>
@@ -712,8 +717,13 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
       );
     if (id === "E2")
       return (
-        <section className="ff-panel">
+        <section className="ff-panel ff-prayer">
           <GoldCorners />
+          <figure className="ff-wish">
+            {/* eslint-disable-next-line @next/next/no-img-element -- small SVG, already sized */}
+            <img src={wishArt(trip.wish!, true)} alt="" />
+            <span>{copy.E1[3 + trip.wish!]}</span>
+          </figure>
           <h2>พรเรื่อง{copy.E1[3 + trip.wish!]}</h2>
           <label>
             {t[3]}
@@ -732,7 +742,9 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
             <input type="checkbox" checked={privateWish} onChange={() => hide(!privateWish)} /> {t[9]}
           </label>
           <div className="ff-row">
-            {action(t[10], () => next("E1"))}
+            <button className="action secondary" onClick={() => next("E1")}>
+              {t[10]}
+            </button>
             {action(
               t[11],
               () => {
@@ -767,11 +779,16 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
       return (
         <>
           <p>{t[0]}</p>
-          <div className="ff-paper ff-ticket">
+          <div className="ff-ticket">
             {image(background(id))}
-            <h2>{zt(t[1])}</h2>
-            {t[2]}
+            <div className="ff-ticket-stub">
+              <b>{t[3]}</b>
+              <small lang="zh">{t[4]}</small>
+              <span className="ff-ticket-seal" lang="zh" aria-hidden="true">{t[5]}</span>
+            </div>
           </div>
+          <h2>{zt(t[1])}</h2>
+          <p>{t[2]}</p>
           {action("เก็บลงบัตร", () =>
             next(({ WANG: "C3", SUMMER: "C3", NANLUO: "SHICHAHAI_PRE", TSINGHUA: "SHICHAHAI_PRE", SHICHAHAI: "P3" } as const)[place], { tickets: [...trip.tickets, place] }),
           )}
@@ -780,11 +797,13 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
     }
     if (id === "G1")
       return (
-        <>
+        <section className="ff-panel ff-howto">
+          <GoldCorners small />
           <h2>{zt(t[1])}</h2>
           <div className="ff-row ff-guide">
             {[3, 7, 11, 15, 19].map((k, i) => (
               <div key={i} className="ff-paper">
+                <i className="ff-step-no">{i + 1}</i>
                 {image(22 + i)}
                 <b>{t[k]}</b>
                 {zt(t[k + 1])}
@@ -794,7 +813,7 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
           </div>
           <p>{zt(t.at(-1)!)}</p>
           {action("ไปห่อเกี๊ยว")}
-        </>
+        </section>
       );
     if (["F01", "F02", "G2_FREE"].includes(id)) {
       const free = id === "G2_FREE",
@@ -850,6 +869,7 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
         <WrapStep
           key={id}
           step={step}
+          trip={trip}
           filling={trip.filling}
           tm={tm}
           back={step > 1 ? () => next(step === 5 ? "WRAP4" : screens[n - 1]) : undefined}
@@ -885,17 +905,19 @@ function Step({ trip, update, name, playerId, episode, wish, write }: Props) {
       );
     if (id === "POST_START")
       return (
-        <>
-          <h2>{t[0]}</h2>
-          <p>{t[1]}</p>
+        <Notice title={t[0]} text={t[1]}>
           {action(t[2])}
-        </>
+        </Notice>
       );
     const score = (values: number[]) => values.filter((v, i) => v === questions[i].correct).length;
     return (
       <>
-        <h1>{t[0]}</h1>
-        <h2>{t[1]}</h2>
+        <p className="ff-card-kicker">{t[0]}</p>
+        <div className="ff-result-token">
+          <GoldenBloom />
+          <TitleToken title={trip.title ?? 0} swing />
+        </div>
+        <h1>{t[1]}</h1>
         <p>
           ก่อนเดินทาง {score(trip.pre)} / 10 · ภารกิจ {Object.values(trip.results).filter((r) => r.passed).length} / 10
           · หลังเดินทาง {score(trip.post)} / 10

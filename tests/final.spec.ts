@@ -81,6 +81,8 @@ test("final Flow · complete trip, retry, tickets, restore and export", async ({
         for (let k = 1; k <= 12; k++) await page.mouse.move(a.x + (b.x - a.x) * k / 12 + a.width / 2, a.y + (b.y - a.y) * k / 12 + a.height / 2);
         await page.mouse.up();
         await expect(slot.locator('button[data-word="1"]')).toBeVisible();
+        // dnd-kit ignores clicks for 50 ms after a drop; go on once the dropped card has landed.
+        await expect(page.locator(".wo-lifted")).toHaveCount(0);
         await stage.locator('.wo-bank button[data-word="3"]').click();
         await expect(stage.locator('.wo-bank button[data-word="3"]')).toBeVisible();
         await words(3, 0);
@@ -92,8 +94,11 @@ test("final Flow · complete trip, retry, tickets, restore and export", async ({
       if (id === "F02") await choose(2, 8);
       if (id === "F03") await choose(3);
       // Dumpling wrap v3: the button opens only after the movement itself.
-      if (id.startsWith("WRAP")) await expect(stage.locator("button.action.primary")).toBeDisabled();
+      if (id.startsWith("WRAP") && id !== "WRAP3") await expect(stage.locator("button.action.primary")).toBeDisabled();
+      const decide = (option: string) => stage.getByRole("radio", { name: option, exact: true }).click();
       const drag = async (from: string, to: string) => {
+        // hover() waits until the piece has finished springing back from an earlier miss.
+        await stage.locator(from).hover();
         const a = (await stage.locator(from).boundingBox())!, b = (await stage.locator(to).boundingBox())!;
         await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
         await page.mouse.down();
@@ -101,11 +106,18 @@ test("final Flow · complete trip, retry, tickets, restore and export", async ({
         await page.mouse.up();
       };
       if (id === "WRAP1") {
+        // A decision comes first (one is changed), then the movement.
+        await expect(stage.locator(".wrap-fill")).toHaveCount(0);
+        await decide("2 ช้อนพูน");
+        await decide("1 ช้อน");
+        await decide("กลางแผ่นแป้ง");
         // A drop outside the circle springs back and changes nothing.
         await drag(".wrap-fill", ".wrap-foot");
         await expect(stage.locator("button.action.primary")).toBeDisabled();
         await drag(".wrap-fill", ".wrap-target");
       }
+      if (id === "WRAP2") await decide("พับครึ่งเป็นรูปพระจันทร์");
+      if (id === "WRAP4") await decide("แตะน้ำที่ขอบแล้วกด");
       if (id === "WRAP2" || id === "WRAP5") await drag(".wrap-point", ".wrap-target");
       if (id === "WRAP3") for (let i = 0; i < 4; i++) await stage.locator('.wrap-point[data-state="now"]').click();
       if (id === "WRAP4")
@@ -117,7 +129,7 @@ test("final Flow · complete trip, retry, tickets, restore and export", async ({
           await page.mouse.up();
         }
       if (id === "WRAP5") {
-        await expect(stage.locator("h2")).toHaveText("เกี๊ยวของคุณพร้อมแล้ว!");
+        await expect(stage.locator("h2")).toHaveText("ทรงสวย ปิดสนิท");
         await expect(stage.locator(".wrap-dough img")).toHaveAttribute("src", /pork-cabbage-5-cut/);
       }
       await button();
@@ -133,9 +145,12 @@ test("final Flow · complete trip, retry, tickets, restore and export", async ({
   expect(Object.keys(trip.results)).toHaveLength(10);
   expect(trip.tickets).toEqual(["WANG", "NANLUO", "SHICHAHAI"]);
   expect(JSON.stringify(trip)).not.toContain("private");
-  expect(trip.telemetry.WRAP3.actions).toEqual(["w3-pinch-1", "w3-pinch-2", "w3-pinch-3", "w3-pinch-4"]);
-  expect(trip.telemetry.WRAP1.actions).toEqual(["w3-miss", "w3-fill"]);
-  expect(trip.telemetry.WRAP5.outcome).toBe("wrapped");
+  expect(trip.telemetry.WRAP3.actions).toEqual(["pinch", "pinch", "pinch", "pinch", "pleat-4"]);
+  expect(trip.telemetry.WRAP1.actions).toEqual(["amount-2", "amount-1", "place-0", "w3-miss", "w3-fill"]);
+  expect(trip.telemetry.WRAP1.before.changes).toBe(1);
+  expect(trip.telemetry.WRAP2.actions).toEqual(["fold-0", "w3-fold"]);
+  expect(trip.telemetry.WRAP4.actions).toEqual(["seal-1", "w3-seal-1", "w3-seal-2", "w3-seal-3"]);
+  expect(trip.telemetry.WRAP5.outcome).toBe("sealed");
   // Tutorials are never assessed.
   for (const id of ["T01", "T02", "T03", "T04"]) expect(trip.telemetry[id].before.submissions).toBeUndefined();
   // Research telemetry: versions stamped, and L01 (wrong first, then right) splits behaviour around the feedback.

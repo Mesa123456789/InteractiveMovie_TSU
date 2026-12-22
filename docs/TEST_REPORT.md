@@ -1,5 +1,9 @@
 # Test Report
 
+## Final UI จาก Figma (22 ธ.ค. 2026)
+
+Build, TypeScript, ESLint ผ่าน Vitest 57/57 Playwright: รอบสุดท้ายผ่าน 11/11 รอบก่อนหน้าไม่ผ่านรอบละ 1–2 ข้อจากจังหวะเวลาในชุดทดสอบ (แก้แล้ว 2 จุด) และข้อแอนิเมชันหน้าแรกที่ผ่านไม่สม่ำเสมอ รายละเอียดและข้อจำกัดอยู่ใน `docs/figma/IMPLEMENTATION_REPORT.md`
+
 ## Progress, Episode Completion และ Unlock (17 ธ.ค. 2026)
 
 สภาพแวดล้อม: สำเนาโปรเจกต์บน Linux, Node 22, `npm ci`, Chrome (system) ผ่าน `PLAYWRIGHT_CHANNEL=chrome`, Supabase HTTP double (`tests/supabase-double.mjs`) สำหรับ E2E, PGlite สำหรับ SQL, Supabase จริง (`ejopgqkbppmckhtbcghb`) แบบอ่านอย่างเดียว
