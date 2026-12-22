@@ -1,14 +1,20 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { useState } from "react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { Check } from "lucide-react";
 import type { Trip } from "@/features/final/progress";
 import { finalFlowEpisodes } from "@/features/final/episodes";
 import { copy } from "@/features/final/content";
 import { ZhText } from "@/components/ui/Zh";
+import { pinyinFor } from "@/data/pinyin";
 import { Sparkles } from "@/components/ui/GoldenBloom";
 import { episodes } from "@/data/episodes";
 import { TitleToken } from "./TitleToken";
+import { wishArt } from "@/features/final/Temple";
+import { say } from "@/lib/zh-audio";
+import { cinemaEase } from "@/lib/motion";
 
 /** Trip titles (index = trip.title). Order matches the pre-test sections (S5). */
 export const titles = ["นักสื่อสารข้ามภาษา", "นักชิมประจำทริป", "นักสำรวจเรื่องราว"];
@@ -34,15 +40,6 @@ export function travelerId(playerId: string) {
   return hex ? "TSU-" + hex : "";
 }
 
-/** Memories already on the trip (breakfast, wish, place tickets, fillings). Display only. */
-export function tripMemories(trip: Trip, wish = "") {
-  const breakfast = trip.breakfast && copy.C1[trip.breakfast === "P1A" ? 4 : 7];
-  const wishTopic = trip.wish !== undefined ? copy.E1[3 + trip.wish] : "";
-  const tickets = trip.tickets.map((id) => copy[id + "_TICKET"][3]);
-  const filling = trip.filling.map((i) => (i === 8 ? "ข้าวโพด" : copy.F01[4 + 2 * i])).join(" · ");
-  return [breakfast, [wishTopic, wish].filter(Boolean).join(" "), tickets.join(" · "), filling].filter(Boolean) as string[];
-}
-
 export type CardHighlight = {
   /** Stamp index that was just earned: plays the stamp press. */
   stamp?: number;
@@ -55,7 +52,7 @@ export type CardHighlight = {
 /**
  * บัตรนักเดินทาง · TRAVELER CARD (Figma "Traveler Card / Front / Lv1–4", 1600×1000).
  * One card for every page. Layout uses container units so it keeps the Figma proportions at any width.
- * No flip, no dog-ear: the memories that used to live on the back are listed on the front.
+ * "แตะเพื่อพลิก" (or the folded corner) shows the memories on the back; the change uses the card's own reveal.
  */
 export function TravelerCard({
   trip,
@@ -73,20 +70,25 @@ export function TravelerCard({
   className?: string;
 }) {
   const reduced = useReducedMotion();
+  const [side, setSide] = useState<"front" | "back" | null>(null);
   const level = cardLevel(trip);
   const earned = earnedStamps(trip);
   const title = trip.title;
   const id = travelerId(playerId);
   const journey = finalFlowEpisodes(trip);
   const done = journey.completed.length;
-  const memories = tripMemories(trip, wish);
   const [levelTh, levelZh] = levels[level - 1].split(" ");
   const completedOn = trip.completed
     ? new Date(trip.completed + "T00:00:00").toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" })
     : "";
 
+  if (side === "back") return <TravelerCardBack trip={trip} name={name} wish={wish} className={className} onFlip={() => setSide("front")} />;
   return (
-    <article
+    <motion.article
+      key="front"
+      initial={side === "front" ? { opacity: 0, scale: reduced ? 1 : 0.9 } : false}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.88, ease: cinemaEase }}
       className={"tc" + (className ? " " + className : "")}
       data-level={level}
       aria-label={`บัตรนักเดินทาง ${name} ระดับ ${level} ${levelTh}`}
@@ -117,11 +119,12 @@ export function TravelerCard({
           <div className="tc-token-slot" data-fresh={highlight?.title || undefined}>
             <TitleToken title={title} drop={highlight?.title} />
             {highlight?.title && <Sparkles count={10} />}
+            <p className="tc-title">{title === undefined ? "ฉายา" : titles[title]}</p>
           </div>
+          {/* The trip has one title. The other two places stay locked, as in Figma. */}
+          <div className="tc-token-slot"><TitleToken /></div>
+          <div className="tc-token-slot"><TitleToken /></div>
         </div>
-        <p className="tc-title">
-          {title === undefined ? "ฉายา · รอผลภารกิจ (ปลดล็อกหลัง Pretest)" : titles[title]}
-        </p>
       </section>
 
       <span className="tc-divider" aria-hidden="true" />
@@ -167,7 +170,7 @@ export function TravelerCard({
         </p>
         <ol className="tc-dots" aria-label={`ดูแล้ว ${done} จาก ${episodes.length} ตอน`}>
           {episodes.map(({ id: ep, title: epTitle }) => {
-            const state = journey.completed.includes(ep) ? "done" : journey.current === ep ? "now" : "next";
+            const state = journey.completed.includes(ep) ? "done" : (journey.current ?? (done === 0 ? 1 : null)) === ep ? "now" : "next";
             return (
               <motion.li
                 key={ep}
@@ -182,12 +185,104 @@ export function TravelerCard({
             );
           })}
         </ol>
-        {memories.length > 0 && (
-          <p className="tc-memories" title={memories.join(" · ")}>
-            <ZhText interactive={false}>{memories.join(" · ")}</ZhText>
-          </p>
-        )}
       </section>
-    </article>
+      <button type="button" className="tc-flip" aria-label="แตะเพื่อพลิก ดูความทรงจำด้านหลังบัตร" onClick={() => setSide("back")}>
+        <span>แตะเพื่อพลิก</span>
+      </button>
+    </motion.article>
+  );
+}
+
+const placeStill = { WANG: 10, SUMMER: 11, NANLUO: 12, TSINGHUA: 13, SHICHAHAI: 14 } as const;
+const phrases = [
+  { zh: "你好", mission: "L01" },
+  { zh: "来一根", mission: "L02" },
+  { zh: "谢谢", mission: "L05" },
+  { zh: "要饺子", mission: "L04" },
+] as const;
+
+/** Back of the card (Figma 766:10167, 420×263): only what this trip has really collected is shown. */
+export function TravelerCardBack({ trip, name, wish = "", className, onFlip }: {
+  trip: Trip; name: string; wish?: string; className?: string; onFlip?: () => void;
+}) {
+  const reduced = useReducedMotion();
+  const level = cardLevel(trip);
+  const spoken = phrases.filter((p) => trip.results[p.mission]?.passed);
+  const wrapped = trip.filling.length > 0 && !!trip.telemetry?.WRAP5;
+  return (
+    <motion.article
+      className={"tc tc-back" + (className ? " " + className : "")}
+      data-level={level}
+      aria-label="ด้านหลังบัตร ความทรงจำการเดินทาง"
+      style={{ backgroundImage: `url(/figma/card/lv${level}.webp)` }}
+      initial={onFlip ? { opacity: 0, scale: reduced ? 1 : 0.9 } : false}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.88, ease: cinemaEase }}
+    >
+      <header className="tcb-strip">
+        <span>ความทรงจำการเดินทาง · MEMORIES</span>
+        <span>{name} · Lv.{level}</span>
+      </header>
+      {trip.breakfast && (
+        <figure className="tcb-photo" data-n="1">
+          <i style={{ backgroundImage: "url(/final/4.webp)" }} />
+          <b>{copy.C1[trip.breakfast === "P1A" ? 4 : 7]}</b>
+          <small>ตอน 2 · ร้านมื้อเช้า</small>
+        </figure>
+      )}
+      {wrapped && (
+        <figure className="tcb-photo" data-n="2">
+          <i style={{ backgroundImage: "url(/final/16.webp)" }} />
+          <b>เกี๊ยวที่ห่อเอง</b>
+          <small>ตอน 6 · ร้านเกี๊ยว</small>
+        </figure>
+      )}
+      {trip.wish !== undefined && (
+        <figure className="tcb-wish">
+          {/* eslint-disable-next-line @next/next/no-img-element -- small SVG, already sized */}
+          <img src={wishArt(trip.wish, true)} alt="" />
+          <figcaption>
+            <b>{copy.E1[3 + trip.wish]}</b>
+            {wish && <small>{wish}</small>}
+          </figcaption>
+        </figure>
+      )}
+      {trip.results.L02?.passed && (
+        <button type="button" className="tcb-note" onClick={() => say("这个，来一根。")} aria-label="ฟังเสียง 这个，来一根。">
+          <b lang="zh-Hans">这个，来一根。</b>
+          <i>zhège, lái yì gēn.</i>
+          <span>อันนี้ เอาหนึ่งแท่งค่ะ</span>
+          <span>▸ ฟังเสียง</span>
+        </button>
+      )}
+      {spoken.length > 0 && (
+        <div className="tcb-words">
+          <small>คำจีนที่พูดได้</small>
+          {spoken.map((p) => (
+            <button key={p.zh} type="button" lang="zh-Hans" title={pinyinFor(p.zh)} aria-label={"ฟังเสียง " + p.zh} onClick={() => say(p.zh)}>
+              {p.zh}
+            </button>
+          ))}
+        </div>
+      )}
+      {trip.tickets.length > 0 && (
+        <div className="tcb-tickets">
+          <small>ตั๋วสถานที่ · ตอน 5</small>
+          {trip.tickets.map((id) => (
+            <span key={id} className="tcb-ticket">
+              <i style={{ backgroundImage: `url(/final/${placeStill[id]}.webp)` }} />
+              <b>{copy[id + "_TICKET"][3]}</b>
+              <small lang="zh-Hans">{copy[id + "_TICKET"][4]}</small>
+              <em lang="zh-Hans" aria-hidden="true">到</em>
+            </span>
+          ))}
+        </div>
+      )}
+      {onFlip ? (
+        <button type="button" className="tc-flip" aria-label="พลิกกลับด้านหน้า" onClick={onFlip} />
+      ) : (
+        <span className="tc-flip" aria-hidden="true" />
+      )}
+    </motion.article>
   );
 }

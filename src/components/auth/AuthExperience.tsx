@@ -2,7 +2,8 @@
 
 import { useCallback, useRef, type ReactNode } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { ease, timing } from "@/lib/motion";
 import { AuthForm, type AuthMode } from "./AuthForm";
 import styles from "./auth.module.css";
@@ -35,6 +36,7 @@ export function AuthScene({ children }: { children: ReactNode }) {
     <main className={`${styles.page} page-gutter`} lang="th">
       <div className={styles.scenery} aria-hidden="true">
         <Image src="/final/1.webp" unoptimized alt="" fill fetchPriority="high" loading="eager" sizes="100vw" />
+        <i className={styles.lineart} />
       </div>
       <div className={styles.frame}>
         <motion.div className={`brand ${styles.brand}`} lang="th"

@@ -4,11 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { Play } from "lucide-react";
 import { readTrip } from "@/features/final/progress";
 import { useTrip } from "@/features/final/useTrip";
-import { episodeStatuses } from "@/features/final/episodes";
-import { asset, artwork, episodeArtwork } from "@/data/asset-mapping";
+import { episodeProgress, episodeStatuses } from "@/features/final/episodes";
+import { asset, episodeArtwork } from "@/data/asset-mapping";
 import { episodes } from "@/data/episodes";
 import { episodeSummaries } from "@/data/episode-summaries";
 import { Navbar } from "@/components/layout/Navbar";
@@ -16,7 +15,6 @@ import { useMovieStore } from "@/stores/useMovieStore";
 import { nodes } from "@/data/scenes";
 import { createTimeline } from "@/engine/playback-controller";
 import { EpisodeDetail } from "./EpisodeDetail";
-import { MovieTitleLogo } from "./MovieTitleLogo";
 import { HomeDecorations } from "./HomeDecorations";
 import { EpisodeCarousel } from "./EpisodeCarousel";
 import { DebugPanel } from "@/components/layout/DebugPanel";
@@ -88,21 +86,19 @@ export function Home() {
     };
   }, []);
 
-  const heroSrc =
-    asset(artwork.hero.assetId, "image")?.src ??
-    asset(artwork.hero.fallbackId, "image")?.src ??
-    "/artwork/lantern-lit-winter-market.png";
-
   const isCompleted = Boolean(trip.completed) || main.done || progress.completed.length >= episodes.length;
   const isInProgress =
     !isCompleted &&
     (trip.revision > 0 || trip.screen !== "S3" || (main.started && !main.done) || progress.completed.length > 0);
-  const ctaLabel = isCompleted ? "เดินทางอีกครั้ง" : isInProgress ? "เดินทางต่อ" : "เริ่มการเดินทาง";
+  const ctaLabel = isCompleted ? "เดินทางอีกครั้ง" : isInProgress ? "ดูต่อ" : "เริ่มการเดินทาง";
 
   const spotlightId =
     progress.list.find((item) => item.status === "in_progress")?.id ??
     progress.list.find((item) => item.status === "available")?.id ??
     null;
+
+  // The heading names the episode the button leads to (Figma S2).
+  const heroEpisode = episodes[(spotlightId ?? 1) - 1];
 
   const activeNode = nodes[main.node];
   const duration = activeNode.type === "sequence" ? createTimeline(activeNode.shots).total : 0;
@@ -117,7 +113,7 @@ export function Home() {
   return (
     <main className="home-page" ref={viewport}>
       <div className="hero-visual" aria-hidden="true">
-        <Image src={heroSrc} unoptimized alt="" fill priority fetchPriority="high" loading="eager" sizes="100vw" />
+        <Image src="/final/2.webp" unoptimized alt="" fill priority fetchPriority="high" loading="eager" sizes="100vw" />
       </div>
       <div className="hero-shade" aria-hidden="true" />
       <HomeDecorations />
@@ -126,30 +122,13 @@ export function Home() {
       <div className="home-stage page-gutter">
         <section className="hero" aria-labelledby="film-title">
           <div className="hero-content">
-            <MovieTitleLogo />
-            <p className="hero-tag">ออกเดินทางไปเรียนรู้ภาษาและวัฒนธรรมจีนไปพร้อมกับหมวย</p>
+            <span className="hero-episode">ตอน {heroEpisode.id}</span>
+            <h1 id="film-title">{heroEpisode.title}</h1>
+            <p className="hero-tag">{episodeSummaries[heroEpisode.id]}</p>
             {/* One entry point: the journey plays the story clips with its quizzes and games (Figma "final Flow"). */}
             <div className="hero-actions" aria-busy={!hydrated}>
               <Link className="action primary hero-cta" href="/watch?flow=final">
-                <span className="hero-cta-play" aria-hidden="true">
-                  <Play size={15} fill="currentColor" strokeWidth={1.6} />
-                </span>
-                <span className="hero-cta-label">{ctaLabel}</span>
-                <svg className="hero-cta-cloud" viewBox="0 0 64 28" fill="none" aria-hidden="true">
-                  <path
-                    d="M6 25C15 25 21 20 27 16C31 13.5 36.5 14 39.5 17.5C41.8 20.2 46 20 48.5 17.2C51.5 13.8 57.5 13.8 61 17.5"
-                    stroke="currentColor"
-                    strokeWidth="1.25"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M22 25.5C28.5 25.5 33 22 37.5 19.5C40.5 17.8 44.5 18.8 46.5 21.5"
-                    stroke="currentColor"
-                    strokeWidth="1"
-                    strokeLinecap="round"
-                    opacity="0.7"
-                  />
-                </svg>
+                {ctaLabel}
               </Link>
             </div>
           </div>
@@ -160,6 +139,7 @@ export function Home() {
           duration={duration}
           spotlightId={spotlightId}
           statusOf={progress.status}
+          journeyProgress={(id) => episodeProgress(trip, id)}
           onSelect={(id, origin) => setSelected({ id, origin })}
         />
       </div>

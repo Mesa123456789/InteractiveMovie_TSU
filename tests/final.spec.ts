@@ -41,10 +41,8 @@ test("final Flow · complete trip, retry, tickets, restore and export", async ({
     }
     if (id === "X2") break;
     if (/^K|_K$/.test(id)) {
-      // Visual-novel dialogue: each click finishes the line, the next one advances; the last one moves on.
-      for (let c = 0; c < 30 && (await stage.getAttribute("data-screen")) === id; c++) {
-        await stage.locator(".kd-next").click().catch(() => {});
-      }
+      // Figma: one page with one button.
+      await button();
       await expect(stage).not.toHaveAttribute("data-screen", id);
       continue;
     }
@@ -136,8 +134,8 @@ test("final Flow · complete trip, retry, tickets, restore and export", async ({
     }
     await expect(page.locator(`[data-screen="${id}"]`)).toHaveCount(0);
   }
-  // EP1–2 (after C1), EP4 (after C2) and EP5 (after C3) end with the reward overlay; EP3 and EP6 end on E5 and R5.
-  expect(seenRewards).toEqual(["จบตอนที่ 1–2", "จบตอนที่ 4", "จบตอนที่ 5"]);
+  // The Play Flow has no reward screen between frames; the overlay belongs to the end of a replayed episode (below).
+  expect(seenRewards).toEqual([]);
   await expect(stage).toHaveAttribute("data-screen", "X2");
   await expect.poll(async () => (await (await page.request.get("/api/final-flow")).json()).trip.screen).toBe("X2");
   const { trip } = await (await page.request.get("/api/final-flow")).json();
@@ -154,7 +152,7 @@ test("final Flow · complete trip, retry, tickets, restore and export", async ({
   // Tutorials are never assessed.
   for (const id of ["T01", "T02", "T03", "T04"]) expect(trip.telemetry[id].before.submissions).toBeUndefined();
   // Research telemetry: versions stamped, and L01 (wrong first, then right) splits behaviour around the feedback.
-  expect(trip.contentVersion).toBe("final-2026.12.22");
+  expect(trip.contentVersion).toBe("final-2026.12.22b");
   expect(trip.telemetry.L01.minigameVersion).toBe("sentence-2");
   expect(trip.telemetry.WRAP5.minigameVersion).toBe("wrap-3");
   expect(trip.telemetry.L01.before.submissions).toHaveLength(1);
@@ -186,7 +184,7 @@ test("final Flow · complete trip, retry, tickets, restore and export", async ({
     }
     await expect(page.locator('a[href="/watch?flow=final"]')).toContainText("เดินทางอีกครั้ง");
   };
-  await stage.getByRole("link", { name: "กลับหน้าหลัก" }).click();
+  await page.locator("a.ff-close").click();
   await expect(page).toHaveURL(/\/$/);
   await expectAllCompleted();
   await page.evaluate(() =>
@@ -223,4 +221,72 @@ test("final Flow · complete trip, retry, tickets, restore and export", async ({
   await replayEnd.getByRole("link", { name: "กลับหน้าหลัก" }).click();
   await expect(page).toHaveURL(/\/$/);
   expect(errors).toEqual([]);
+});
+
+test("final Flow · the other branches lead where the Play Flow says", async ({ page }) => {
+  test.setTimeout(120000);
+  // The journey is served from here, so nothing of this test reaches the shared player's saved trip.
+  const playerId = await page.request.get("/api/final-flow").then(async (r) => (await r.json()).playerId);
+  let trip: object = {};
+  await page.route("**/api/final-flow", (route) =>
+    route.request().method() === "GET" ? route.fulfill({ json: { playerId, trip } }) : route.fulfill({ status: 204 }));
+  const at = (id: string) => page.locator(`[data-screen="${id}"]`);
+  const start = async (screen: string, extra: object = {}) => {
+    trip = { screen, revision: 5, pre: Array(10).fill(0), post: [], results: {}, tickets: [], filling: [0, 1], title: 0, breakfast: "P1A", quantity: 1, ...extra };
+    await page.goto("/");
+    await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("muay-final:")).forEach((k) => localStorage.removeItem(k)));
+    await page.goto("/watch?flow=final");
+    await expect(at(screen)).toBeVisible();
+  };
+  const film = async (id: string) => {
+    const range = at(id).locator("input[type=range]");
+    await range.fill((await range.getAttribute("max"))!);
+  };
+  const main = (id: string) => at(id).locator("button.action").last().click();
+  const pick = (id: string, i: number) => at(id).locator("button.ff-paper, button.answer-card").nth(i).click();
+
+  await start("C1");
+  await pick("C1", 1);
+  await film("P1B");
+  await expect(at("ST1")).toBeVisible();
+
+  await start("C2");
+  await pick("C2", 1);
+  for (const place of ["SUMMER", "TSINGHUA", "SHICHAHAI"]) {
+    await film(place + "_PRE");
+    await main(place + "_K");
+    await film(place + "_CONT");
+    await main(place + "_TICKET");
+    if (place === "SUMMER") await pick("C3", 1);
+  }
+  await expect(at("P3").locator(".pf-call")).toContainText("แม่ · สายเรียกเข้า");
+
+  for (const [id, after] of [["V01", "V02"], ["V02", "T03"]]) {
+    await start(id);
+    await pick(id, 1);
+    await at(id).getByRole("button", { name: "ลองใหม่" }).click();
+    await pick(id, 0);
+    await expect(at(after)).toBeVisible();
+  }
+
+  // A wish kept to oneself skips the writing page.
+  await start("E1");
+  await at("E1").locator("button.ff-wish").nth(5).click();
+  await main("E1");
+  await expect(at("E3")).toBeVisible();
+
+  // A wrong check of the edge goes back to closing it.
+  await start("F03");
+  await pick("F03", 0);
+  await main("F03");
+  await at("F03").getByRole("button", { name: "ลองใหม่" }).click();
+  await expect(at("WRAP4")).toBeVisible();
+
+  // The experimental recipe can be kept or wrapped again.
+  await start("G4", { filling: [0, 6] });
+  await at("G4").getByRole("button", { name: "ห่อใหม่" }).click();
+  await expect(at("G2_FREE")).toBeVisible();
+  await start("G4", { filling: [0, 6] });
+  await at("G4").getByRole("button", { name: "เก็บสูตรนี้ไว้" }).click();
+  await expect(at("L05")).toBeVisible();
 });

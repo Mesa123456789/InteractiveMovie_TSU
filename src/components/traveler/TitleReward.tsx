@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cinemaEase } from "@/lib/motion";
 import { ZhText } from "@/components/ui/Zh";
 import { GoldenBloom, Sparkles } from "@/components/ui/GoldenBloom";

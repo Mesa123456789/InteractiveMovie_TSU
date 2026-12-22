@@ -28,7 +28,7 @@
 | สี | ink-night #140e0a, wood #2a1d14, paper #f2e8ce/#f7efdc/#e6d8b4, gold #b28b3a/#e3c77d/#86642a, jade #315741/#24402f/#1a3024/#5c8470, seal #a3352b, muted #a8957a | ตัวแปร `--ink-night` … `--text-muted` และ map ชื่อเดิม (`--gold`, `--jade`, `--paper` …) ให้ชี้ค่าเหล่านี้ |
 | ฟอนต์ | display/h1 Mitr (ภายหลัง Dimsum), ข้อความ Prompt, zh Noto Sans SC, pinyin Inter | `next/font/google` ใน `layout.tsx` (Prompt, Mitr, Inter) + Noto Sans SC เดิม |
 | เงา | "0 4 0 ink 40% ห้ามเงาฟุ้ง" | `--lift: 0 4px 0 #1a120c66` |
-| ปุ่มหลัก "หยก" | pill, jade, ขอบทอง gradient 3px, เส้นใน 0.8px 55%, ลายภูเขา | `.action.primary` + `public/figma/ui/btn-mountains.svg` (export จาก vector ของ `628:1132`) |
+| ปุ่มหลัก "หยก" | pill, jade, ขอบทอง gradient 3px, เส้นใน 0.8px 55%, ลายภูเขา | `.action.primary` + `public/figma/ui/btn-mountains-full.svg` (export จาก `763:2725`) |
 | ปุ่มรอง "กระดาษ" | pill, paper, ขอบหยก 3px, เส้นใน 55% | `.action.secondary` |
 | สถานะปุ่ม | hover +10%, pressed −18% + 0.97, focus วงครีม 2px ห่าง 4, disabled 40% | `tokens.css`, `Action.tsx` (scale 0.97) |
 

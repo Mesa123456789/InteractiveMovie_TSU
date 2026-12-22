@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cinemaEase } from "@/lib/motion";
 import { GoldenBloom, Sparkles } from "./GoldenBloom";
 

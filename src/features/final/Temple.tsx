@@ -3,32 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { cinemaEase } from "@/lib/motion";
-import { GoldCorners } from "@/components/ui/GoldCorners";
 import { GoldenBloom, Sparkles } from "@/components/ui/GoldenBloom";
+import { icon } from "@/data/figma-art";
+import { Hint, box } from "./Stage";
 
 /** Order matches copy.E1[3..8] and trip.wish (0–5). Art: Figma "ป้ายขอพร 176×310" (651:6911–651:7451). */
 export const wishTags = ["health", "work", "study", "relation", "discover", "private"] as const;
 export const wishArt = (i: number, selected = false) => `/figma/wish/${wishTags[i]}${selected ? "-selected" : ""}.svg`;
-
-/** Figma "game window": wood panel, gold line and the gold filigree corners. */
-export function GameWindow({ className = "", children }: { className?: string; children: React.ReactNode }) {
-  return (
-    <section className={"ff-window " + className}>
-      <GoldCorners />
-      {children}
-    </section>
-  );
-}
-
-/** Figma "คำใบ้ (Hint Box)": cream box with a gold accent bar. */
-export function HintBox({ title = "คำใบ้", children }: { title?: string; children: React.ReactNode }) {
-  return (
-    <aside className="ff-hintbox">
-      <small>{title}</small>
-      <p>{children}</p>
-    </aside>
-  );
-}
 
 /** E1 · the six wish tags hanging from a gold rope; the chosen one lifts and sways. */
 export function WishTags({ labels, chosen, choose }: { labels: readonly string[]; chosen?: number; choose: (i: number) => void }) {
@@ -106,8 +87,11 @@ export function PrayerWheel({ wish, label, title, hint, done }: {
         {Array.from({ length: 10 }, (_, i) => <i key={i} className="ff-bokeh" style={{ "--i": i } as React.CSSProperties} />)}
       </div>
       {wish !== undefined && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="ff-wheel-tag" src={wishArt(wish, true)} alt="" aria-hidden="true" />
+        <span className="ff-wheel-tag" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={wishArt(wish, true)} alt="" />
+          <b>{label}</b>
+        </span>
       )}
       <button
         className="ff-hold"
@@ -137,11 +121,11 @@ export function PrayerWheel({ wish, label, title, hint, done }: {
       </button>
       <div className="ff-tray">
         <div className="ff-tray-progress">
-          <h2>{title}</h2>
+          <h2>{title} <i className="pf-icon" aria-hidden="true" style={{ "--icon": `url(${icon("hold")})` } as React.CSSProperties} /></h2>
           <div className="ff-bar" aria-hidden="true"><span style={{ width: percent + "%" }} /></div>
           <strong aria-live="off">{percent}%</strong>
         </div>
-        <HintBox>{hint}</HintBox>
+        <Hint style={box(820, 34, 500, 89)}>{hint}</Hint>
       </div>
       <AnimatePresence>
         {revealed && wish !== undefined && (

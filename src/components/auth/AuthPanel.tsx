@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useIsPresent, useReducedMotion } from "motion/react";
+import { motion, useIsPresent } from "motion/react";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { FormEventHandler, ReactNode, Ref } from "react";
 import { Action } from "@/components/ui/Action";
 import { ease, timing } from "@/lib/motion";

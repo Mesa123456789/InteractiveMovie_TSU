@@ -30,7 +30,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #140e0af2, #140e0ab0 38%, #140e0a14 80%);
+  background: linear-gradient(90deg, #140e0aeb, #140e0ab0 38%, #140e0a66 60%, #140e0a59);
 }
 
 .frame {
@@ -311,4 +311,43 @@
   .scenery img {
     animation: none;
   }
+}
+
+/* Figma S1 (763:2488): line art of the journey over the film picture. */
+.lineart {
+  position: absolute;
+  inset: 0;
+  background: url("/figma/art/journey-memory.webp") center / cover no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0.2;
+  z-index: 1;
+}
+
+/* Landscape: the 1440×810 frame scaled as one picture (--u is one Figma pixel). */
+@media (min-aspect-ratio: 5/4) and (min-height: 481px) {
+  .page {
+    --u: min(100vw / 1440, 100dvh / 810);
+    align-content: start;
+    justify-content: start;
+    padding: max(calc(126 * var(--u)), calc((100dvh - 558 * var(--u)) / 2)) 0 calc(24 * var(--u)) calc(50vw - 600 * var(--u));
+    font-family: var(--font-text);
+  }
+  .scenery img { object-position: 50% 50%; }
+  .frame { width: calc(380 * var(--u)); margin: 0; border-top: 1px solid #b28b3a; padding-top: calc(24 * var(--u)); }
+  .page .brand { margin: 0; color: #e3c77d; font-size: calc(18 * var(--u)); font-weight: 400; line-height: 1.5; font-family: var(--font-text); }
+  .page .brand :global(.brand-accent) { color: inherit; font-weight: inherit; }
+  .heading { margin: 0 0 calc(34 * var(--u)); }
+  .heading h1 { margin-top: calc(3 * var(--u)); color: #f7e7c6; font-size: calc(52 * var(--u)); line-height: 1.52; letter-spacing: 0; }
+  .heading p { margin: calc(-3 * var(--u)) 0 0; color: #a8957a; font-size: calc(20 * var(--u)); line-height: 1.5; }
+  .fields { gap: calc(14 * var(--u)); }
+  .field { gap: calc(6 * var(--u)); }
+  .field label { color: #f2e8ce; font-size: calc(16 * var(--u)); font-weight: 400; line-height: 1.5; }
+  .field :is(input, select) { height: calc(56 * var(--u)); min-height: 0; padding: 0 calc(48 * var(--u)) 0 calc(20 * var(--u)); border: calc(2 * var(--u)) solid #4f301d; border-radius: calc(12 * var(--u)); background: #f7efdc; font-size: calc(20 * var(--u)); font-weight: 300; }
+  .eye { width: calc(64 * var(--u)); height: calc(56 * var(--u)); }
+  .eye svg { width: calc(24 * var(--u)); height: calc(24 * var(--u)); }
+  .link { min-height: 0; color: inherit; font-weight: inherit; }
+  .options { margin-top: calc(10 * var(--u)); padding-right: calc(10 * var(--u)); color: #e3c77d; font-size: calc(15 * var(--u)); line-height: 1.6; }
+  .options + .actions { margin-top: calc(20 * var(--u)); }
+  .page .form .submit { width: calc(200 * var(--u)); height: calc(56 * var(--u)); min-height: 0; padding: 0; font-size: calc(20 * var(--u)); font-weight: 500; }
+  .footer { margin-top: calc(20 * var(--u)); color: #f2e8ce; font-size: calc(17 * var(--u)); line-height: 1.5; }
 }

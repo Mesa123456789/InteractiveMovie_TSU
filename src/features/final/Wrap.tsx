@@ -31,8 +31,8 @@ const steps: StepText[] = [
     waiting: "ยังไม่ได้วางไส้", done: "วางไส้แล้ว", next: "ต่อไป"
   },
   {
-    title: "พับขอบแป้งเข้าหากัน", sub: "เลือกวิธีพับ แล้วลากขอบแป้งไปยังกรอบ", how: "ลากขอบแป้งขึ้นตามลูกศร", cue: "ลากขึ้น ↑", icon: "fold",
-    waiting: "ยังไม่พับ", done: "พับสำเร็จ", doneTitle: "พับแป้งสำเร็จ", doneSub: "ไปสู่ขั้นจีบกันต่อ", next: "เริ่มจีบ"
+    title: "พับขอบแป้งเข้าหากัน", sub: "แตะขอบด้านล่างแล้วลากขึ้นไปยังตัวรับ", how: "ลากขอบแป้งขึ้นตามลูกศร", cue: "ลากขึ้น ↑", icon: "fold",
+    waiting: "ยังไม่พับ", done: "พับสำเร็จ", doneTitle: "พับแป้งสำเร็จ", doneSub: "ไปสู่ขั้นจีบกันต่อ", next: "ต่อไป"
   },
   {
     title: "จีบขอบแป้งทีละจุด", sub: "แตะจุดที่สว่าง จะจีบกี่จีบก็ได้", how: "จะไม่จีบเลยก็ได้", icon: "pinch",
@@ -44,7 +44,7 @@ const steps: StepText[] = [
   },
   {
     title: "ผ่าดูไส้ข้างใน", sub: "ลากผ่านแนวกึ่งกลางของเกี๊ยวเพื่อดูไส้ที่เลือก", how: "ลากลงตามแนวเส้น", cue: "ลากลง ↓", icon: "drag",
-    waiting: "รอผ่าเกี๊ยว", done: "ผ่าแล้ว", next: "ดูผลสูตร"
+    waiting: "รอผ่าเกี๊ยว", done: "ผ่าแล้ว", next: "ดูผล"
   },
 ];
 const pills = ["วางไส้", "พับแป้ง", "จีบ", "ปิดขอบ", "ผ่าดูไส้"];
@@ -197,13 +197,12 @@ function Choice({ label, options, value, disabled, choose }: {
   );
 }
 
-export function WrapStep({ step, trip, filling, tm, next, back }: {
+export function WrapStep({ step, trip, filling, tm, next }: {
   step: number;
   trip: Trip;
   filling: readonly number[];
   tm: ScreenRecorder;
   next: () => void;
-  back?: () => void;
 }) {
   const t = steps[step - 1];
   const [count, setCount] = useState(0);
@@ -285,12 +284,16 @@ export function WrapStep({ step, trip, filling, tm, next, back }: {
           {!done && ready && step === 1 && (
             <span ref={target} className="wrap-target wrap-target-fill" data-place={values.place} data-active={!!drag.offset || undefined}>วางไส้ตรงนี้</span>
           )}
+          {!done && ready && step === 1 && (
+            <span className="wrap-arrow wrap-arrow-in" aria-hidden="true" />
+          )}
           {!done && ready && step === 2 && (
             <>
               <span ref={target} className="wrap-target wrap-target-fold" data-fold={values.fold} data-active={!!drag.offset || undefined} />
               <span className="wrap-arrow wrap-arrow-up" aria-hidden="true" />
               <button type="button" className="wrap-point" data-state="now" style={{ ...at([50, 68.8]), ...shift(drag.offset) }}
                 aria-label="ลากขอบแป้งขึ้น" {...drag.handlers}>1</button>
+              <span className="wrap-touch" aria-hidden="true">แตะแล้วลาก</span>
             </>
           )}
           {step === 3 && count < pleatPoints.length && pleatPoints.map((p, i) => (
@@ -307,6 +310,9 @@ export function WrapStep({ step, trip, filling, tm, next, back }: {
               <button type="button" className="wrap-point" data-state="now" style={{ ...at([50, 21.7]), ...shift(drag.offset) }}
                 aria-label="ลากลงเพื่อผ่าเกี๊ยว" {...drag.handlers}>1</button>
             </>
+          )}
+          {ready && step === 4 && !leftOpen && (
+            <span className="wrap-bar" aria-hidden="true"><i style={{ width: (count / total) * 100 + "%" }} /></span>
           )}
           {done && <Sparkles count={12} />}
         </div>
@@ -326,6 +332,8 @@ export function WrapStep({ step, trip, filling, tm, next, back }: {
           </div>
         )}
         {step === 5 && (done ? <span className="wrap-tick" aria-hidden="true">✓</span> : <strong>{t.cue}</strong>)}
+        {step === 2 && ready && !done && <strong>{t.cue}</strong>}
+        {(step === 2 || step === 5) && ready && !done && <p className="wrap-release">ปล่อยเมื่อถึงเป้าหมาย</p>}
         {!done && ready && step === 1 && (
           <button type="button" className="wrap-fill" data-amount={values.amount} style={shift(drag.offset)} data-dragging={!!drag.offset || undefined}
             aria-label="ลากไส้ที่เลือกไปวางบนแผ่นแป้ง" {...drag.handlers}>
@@ -350,7 +358,6 @@ export function WrapStep({ step, trip, filling, tm, next, back }: {
 
       <p className="wrap-foot">{canLeave ? "ไปขั้นถัดไปได้แล้ว" : ready ? "ลงมือทำก่อนจึงจะไปขั้นถัดไปได้" : "เลือกก่อน แล้วลงมือทำ"}</p>
       <div className="kit-actions">
-        {back && <button className="action kit-dark" onClick={back}>ย้อนกลับ</button>}
         <button className="action primary" disabled={!canLeave} onClick={() => {
           if (step === 3) tm.action("pleat-" + count);
           next();

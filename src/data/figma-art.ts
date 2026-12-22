@@ -15,24 +15,23 @@ const placeArt: Record<string, string> = {
 /** Which drawing sits behind each screen, with the opacity measured in Figma ("Decor / …" layers). */
 export function sceneArt(id: Screen): SceneArt | undefined {
   const [head, tail] = id.split("_");
-  if (placeArt[head]) return tail === "TICKET" ? art(placeArt[head], 0.32, "stage") : tail === "K" ? art(placeArt[head], 0.13, "stage") : undefined;
+  if (placeArt[head]) return tail === "TICKET" ? art(placeArt[head], 0.32, "stage") : tail === "K" ? (head === "SUMMER" ? undefined : art(placeArt[head], 0.13, "panel")) : undefined;
   if (/^(PRE\d|POST\d|REVIEW)/.test(id) || id === "F03") return art("cloud-scroll", 0.16, "panel");
   switch (id) {
     case "S3": return art("journey-memory", 0.14, "stage");
     case "S5": case "S6": case "RESULT": case "POST_START": case "X2": return art("journey-memory", 0.34, "stage");
-    case "C1": case "ST1": case "K_LANG": return art("breakfast", 0.14, "stage");
+    case "C1": case "K_LANG": return art("breakfast", 0.14, "stage");
     case "T01": case "D1": case "L01": case "L02": case "L03": return art("breakfast", 0.14, "panel");
     case "T02": return art("language-scroll", 0.14, "panel");
-    case "D5": return art("language-scroll", 0.22, "stage");
-    case "K5": case "K_SOC": case "ST2": case "V01": case "V02": return art("lama-temple", 0.14, "stage");
+    case "D5": return art("language-scroll", 0.22, "panel");
+    case "K5": case "K_SOC": case "V01": case "V02": return art("lama-temple", 0.14, "stage");
     case "T03": case "E1": case "E2": return art("lama-temple", 0.14, "panel");
-    case "E5": return art("lama-temple", 0.22, "stage");
+    case "E5": return art("lama-temple", 0.22, "panel");
     case "C2": return art("summer-palace", 0.14, "stage");
     case "C3": return art("hutong", 0.14, "stage");
-    case "ST3": case "G1": return art("dumpling-kitchen", 0.14, "stage");
-    case "G6": return art("dumpling-kitchen", 0.22, "stage");
+    case "G6": return art("dumpling-kitchen", 0.22, "panel");
     case "R5": return art("shichahai", 0.34, "stage");
-    case "T04": case "L04": case "L05": case "F01": case "F02": case "G2_FREE": case "G4":
+    case "T04": case "L04": case "L05": case "F01": case "F02": case "G2_FREE": case "G1":
     case "WRAP1": case "WRAP2": case "WRAP3": case "WRAP4": case "WRAP5":
       return art("dumpling-kitchen", 0.14, "panel");
   }

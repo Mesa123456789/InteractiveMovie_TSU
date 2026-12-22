@@ -35,7 +35,7 @@ const spring = { type: "spring", stiffness: 520, damping: 34, mass: 0.7 } as con
  * slot, or takes it back out. Nothing is checked or coloured until the player submits.
  * `slots[k]` is the content index of the word in slot k, or -1 when empty.
  */
-export function WordOrder({ words, order, slots, onChange, onListen, disabled, showMeaning, state }: {
+export function WordOrder({ words, order, slots, onChange, onListen, disabled, showMeaning, state, answer }: {
   words: Word[];
   order: number[];
   slots: number[];
@@ -44,6 +44,8 @@ export function WordOrder({ words, order, slots, onChange, onListen, disabled, s
   disabled?: boolean;
   showMeaning?: boolean;
   state?: "correct" | "wrong";
+  /** Given only after a wrong submission: marks each slot right or wrong and dims the words that are not needed. */
+  answer?: number[];
 }) {
   const [dragging, setDragging] = useState<number | null>(null);
   // A small move threshold keeps taps as taps (audio) and turns real movement into a drag.
@@ -93,7 +95,7 @@ export function WordOrder({ words, order, slots, onChange, onListen, disabled, s
     >
       <div className="wo-slots" data-state={state} role="list" aria-label="ช่องคำตอบ">
         {slots.map((word, k) => (
-          <Slot key={k} index={k} label={"ช่อง " + (k + 1)}>
+          <Slot key={k} index={k} label={"ช่อง " + (k + 1)} next={slots.indexOf(-1) === k} mark={answer && (answer[k] === word ? "right" : "wrong")}>
             {word >= 0 && (
               <Card
                 word={word}
@@ -125,6 +127,7 @@ export function WordOrder({ words, order, slots, onChange, onListen, disabled, s
               disabled={disabled}
               showMeaning={showMeaning}
               hidden={dragging === word}
+              unused={answer && !answer.includes(word)}
               onListen={onListen}
               onKeyboard={keyboard}
             />
@@ -145,10 +148,12 @@ export function WordOrder({ words, order, slots, onChange, onListen, disabled, s
   );
 }
 
-function Slot({ index, label, children }: { index: number; label: string; children: React.ReactNode }) {
+function Slot({ index, label, next, mark, children }: {
+  index: number; label: string; next: boolean; mark?: "right" | "wrong"; children: React.ReactNode;
+}) {
   const { setNodeRef, isOver } = useDroppable({ id: "s-" + index });
   return (
-    <div ref={setNodeRef} className="wo-slot" role="listitem" data-over={isOver} data-filled={!!children} aria-label={label}>
+    <div ref={setNodeRef} className="wo-slot" role="listitem" data-over={isOver} data-filled={!!children} data-next={next || undefined} data-mark={mark} aria-label={label}>
       {children || <span className="wo-slot-label">{label}</span>}
     </div>
   );
@@ -163,12 +168,13 @@ function Bank({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Card({ word, data, disabled, showMeaning, hidden, onListen, onKeyboard }: {
+function Card({ word, data, disabled, showMeaning, hidden, unused, onListen, onKeyboard }: {
   word: number;
   data: Word;
   disabled?: boolean;
   showMeaning?: boolean;
   hidden: boolean;
+  unused?: boolean;
   onListen: (word: number) => void;
   onKeyboard: (word: number) => void;
 }) {
@@ -183,6 +189,7 @@ function Card({ word, data, disabled, showMeaning, hidden, onListen, onKeyboard 
       className="wo-card"
       data-word={word}
       data-hidden={hidden}
+      data-unused={unused || undefined}
       disabled={disabled}
       {...attributes}
       {...listeners}

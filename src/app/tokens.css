@@ -89,7 +89,7 @@ summary:focus-visible {
   border: 3px solid transparent;
   border-radius: 999px;
   background:
-    url("/figma/ui/btn-mountains.svg") right -4% bottom / auto 54% no-repeat padding-box,
+    url("/figma/ui/btn-mountains-full.svg") 1.5% 100% / 83% auto no-repeat padding-box,
     linear-gradient(var(--jade-base), var(--jade-base)) padding-box,
     var(--gold-stroke) border-box;
   box-shadow:
@@ -120,7 +120,7 @@ a.action.primary:hover,
 .action.primary:hover:enabled,
 a.action.primary:hover {
   background:
-    url("/figma/ui/btn-mountains.svg") right -4% bottom / auto 54% no-repeat padding-box,
+    url("/figma/ui/btn-mountains-full.svg") 1.5% 100% / 83% auto no-repeat padding-box,
     linear-gradient(var(--jade-base), var(--jade-base)) padding-box,
     var(--gold-stroke) border-box;
   border-color: transparent;

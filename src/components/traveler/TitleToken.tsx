@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 /** Figma "role token 令牌" art per trip title (index = trip.title), with its seal character. */
 const tokens = [

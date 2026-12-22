@@ -32,6 +32,7 @@ export const pinyin: Record<string, string> = {
   那个: "nàge",
   来: "lái",
   来一根: "lái yì gēn",
+  要饺子: "yào jiǎozi",
   要: "yào",
   我: "wǒ",
   到: "dào",

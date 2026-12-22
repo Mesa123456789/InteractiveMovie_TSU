@@ -6,8 +6,9 @@ import type { ScreenTelemetry, Trip } from "./progress";
  * order, scoring). Every screen record stores the version it was answered under, so exports can split versions.
  * final-2026.12.17: first deployed final flow. final-2026.12.18: Thai give-away translations removed, word cards
  * shuffled, new dumpling wrap game. final-2026.12.22: tutorials T01–T04, wrap-3 (same decisions as wrap-2, then done by hand), quantity pictures on D1.
+ * final-2026.12.22b: every screen laid out as the Figma Play Flow; knowledge screens on one page; REVIEW shows only the right answer.
  */
-export const finalContentVersion = "final-2026.12.22";
+export const finalContentVersion = "final-2026.12.22b";
 export const minigameVersions: Partial<Record<Trip["screen"], string>> = {
   WRAP1: "wrap-3", WRAP2: "wrap-3", WRAP3: "wrap-3", WRAP4: "wrap-3", WRAP5: "wrap-3",
   L01: "sentence-2", L02: "sentence-2", L03: "sentence-2", L04: "sentence-2", L05: "sentence-2",

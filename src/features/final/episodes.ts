@@ -44,6 +44,14 @@ export function finalFlowEpisodes(trip: Trip | undefined) {
   return { completed, current };
 }
 
+/** How far the saved screen is inside an episode of the journey, 0–1; undefined when the journey is not in that episode. */
+export function episodeProgress(trip: Trip | undefined, id: EpisodeId) {
+  if (!trip || finalFlowEpisodes(trip).current !== id) return undefined;
+  const end = at(finalEpisodeMilestones[id]);
+  const start = Math.max(at(storyStart), ...episodes.filter((ep) => ep.id < id).map((ep) => at(finalEpisodeMilestones[ep.id]) + 1));
+  return Math.min(1, Math.max(0, (at(trip.screen) - start) / Math.max(1, end - start + 1)));
+}
+
 export type EpisodeView = { id: EpisodeId; status: EpisodeStatus };
 
 /** Merges the legacy movie progress with the final-flow progress. Either source can unlock an episode. */

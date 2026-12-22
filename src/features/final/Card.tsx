@@ -1,13 +1,12 @@
 import { useState } from "react";
 import type { Trip } from "./progress";
 import { copy } from "./content";
-import { TravelerCard, cardLevel, levels, stamps as stampList, titles, type CardHighlight } from "@/components/traveler/TravelerCard";
+import { cardLevel, levels, stamps as stampList, titles } from "@/components/traveler/TravelerCard";
+import { box } from "./Stage";
 
-export { titles };
-/** Journey card screens (S6, D5, E5, G6, R5, X2): the shared traveler card, plus save/share on X2. */
-export function Card({ trip, name, wish, playerId, highlight }: { trip: Trip; name: string; wish: string; playerId: string; highlight?: CardHighlight }) {
+/** X2 · save or share the finished card (Figma 766:9872). The 9:16 picture never carries the player's ID. */
+export function ShareCard({ trip, name }: { trip: Trip; name: string }) {
   const [error, setError] = useState(false);
-  const done = trip.screen === "X2";
   const level = cardLevel(trip);
   const title = titles[trip.title ?? 0];
   const stamps = stampList.map((s) => s.zh + " " + s.th);
@@ -56,20 +55,15 @@ export function Card({ trip, name, wish, playerId, highlight }: { trip: Trip; na
   }
   return (
     <>
-      <TravelerCard trip={trip} name={name} playerId={playerId} wish={wish} highlight={highlight} />
-      {done && (
-        <div className="ff-row">
-          <button className="action primary" onClick={() => exportCard(false)}>
-            บันทึกภาพ
-          </button>
-          {typeof navigator.canShare === "function" && (
-            <button className="action primary" onClick={() => exportCard(true)}>
-              แชร์สตอรี่
-            </button>
-          )}
-        </div>
-      )}
-      {error && <p role="alert">บันทึกภาพไม่สำเร็จ โปรดลองอีกครั้ง</p>}
+      <button className="action secondary pf-at pf-btn" style={box(900, 420, 200, 56)} onClick={() => exportCard(false)}>
+        บันทึกภาพ
+      </button>
+      <button className="action primary pf-at pf-btn" style={box(900, 496, 200, 56)} onClick={() => exportCard(true)}>
+        แชร์สตอรี่
+      </button>
+      <p className="pf-at pf-muted" role={error ? "alert" : undefined} style={box(900, 570, undefined, undefined, 15)}>
+        {error ? "บันทึกภาพไม่สำเร็จ โปรดลองอีกครั้ง" : "ภาพแชร์ 9:16 · ไม่แสดง ID ผู้เล่น"}
+      </p>
     </>
   );
 }
