@@ -3,17 +3,17 @@
 แหล่งอ้างอิงหลัก: section "หมวย · Play Flow รวมแบบทดสอบ · ยึดสำเนา 2 · ฉบับแก้ครบ" (`762:2234`) · asset เสริม: section "asset" (`816:3689`)
 วันที่ตรวจ: 22 ธันวาคม 2026 · ขนาดอ้างอิง 1440 × 810
 
-- Frame ทั้งหมด 102 · VERIFIED 98 · BLOCKED 4
+- Frame ทั้งหมด 102 · VERIFIED 94 · BLOCKED 4 · ใช้แบบเดิมตามที่ Mesa ขอภายหลัง 4 (S2, D5, E5, G6)
 - ทุกหน้าเปิดในเบราว์เซอร์จริง (Chrome) บนฐานข้อมูลจำลอง แล้ววางเทียบกับภาพ Figma ที่ขนาดเดียวกัน
 - ภาพเทียบ Figma | ก่อนแก้ | หลังแก้ อยู่ที่ `docs/figma/screenshots/play-flow/<ชื่อ Frame>.webp`
-- คอลัมน์สุดท้ายคือร้อยละของพิกเซลที่ต่างจาก Figma เกิน 32/255 (ก่อน → หลัง) เฉลี่ย 32.3 → 12.7 ส่วนที่เหลือมาจากภาพหนังจริง ข้อมูลผู้เล่นจริง สถานะก่อนเลือก และรายการใน `DESIGN_CONFLICTS.md`
+- คอลัมน์สุดท้ายคือร้อยละของพิกเซลที่ต่างจาก Figma เกิน 32/255 (ก่อน → หลัง) เฉลี่ย 32.3 → 12.7 (วัดก่อนคืน 4 หน้านี้) ส่วนที่เหลือมาจากภาพหนังจริง ข้อมูลผู้เล่นจริง สถานะก่อนเลือก และรายการใน `DESIGN_CONFLICTS.md`
 - VERIFIED หมายถึงตรงกับ Figma ยกเว้นจุดที่จดไว้ใน `DESIGN_CONFLICTS.md` หน้าคลิปทุกหน้าใช้ซับไตเติลเดิมของเว็บ จึงไม่มีกรอบคำพูดแบบใน Figma
 - T01–T04 (หน้าวิธีเล่น) ไม่มีใน Play Flow มาจากชุด Final UI และคงไว้ตามรอบก่อน
 
 | Figma Frame | Node ID | Web Component | Previous State | Next State | UI Status | Flow Status | Asset Status | Verified | ต่างจาก Figma (%) |
 |---|---|---|---|---|---|---|---|---|---|
 | S1 | 763:2488 | AuthExperience | – | S2 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | – → 4.4 |
-| S2 | 763:2528 | Home, EpisodeCarousel | S1 | S3 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 69.9 → 24.6 |
+| S2 | 763:2528 | Home, EpisodeCarousel, MovieTitleLogo | S1 | S3 | ใช้แบบเดิมตามที่ Mesa ขอ | VERIFIED | VERIFIED | ไม่เทียบกับ Figma | – |
 | S3 | 763:2701 | Step | S2 | PRE1 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 12 → 2 |
 | PRE1 | 763:2234 | Step · AnswerCard | S3 | PRE2 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 20.9 → 3 |
 | PRE2 | 763:2361 | Step · AnswerCard | PRE1 | PRE3 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 20.4 → 2.6 |
@@ -28,7 +28,7 @@
 | S5 | 763:4778 | Step · StampReward | PRE10 | S6 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 20 → 8 |
 | S6 | 763:4833 | Step · TravelerCard | S5 | P1 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 24.2 → 9.3 |
 | P1 | 763:4927 | StoryClip | S6 | C1 | BLOCKED | VERIFIED | VERIFIED | BLOCKED | 78.6 → 78.6 |
-| C1 | 763:4962 | Step | P1 | P1A / P1B | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 25.1 → 2.2 |
+| C1 | 763:4962 | Step | P1 | หน้าจบตอน 1–2 → P1A / P1B | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 25.1 → 2.2 |
 | P1A | 763:4988 | StoryClip | C1 | ST1 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 14.4 → 14.4 |
 | P1B | 763:5023 | StoryClip | C1 | ST1 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 10.2 → 10.2 |
 | ST1 | 763:5058 | Step | P1A / P1B | T01 → D1 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 10.1 → 1.5 |
@@ -38,7 +38,7 @@
 | L02 | 763:3799 | Step · WordOrder | L01 | L03 (ผิด: D3) | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 27.8 → 5.6 |
 | L03 | 763:3962 | Step · WordOrder | L02 | D5 (ผิด: D3) | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 27.7 → 5.7 |
 | D3 | 763:4125 | Step · WordOrder | L01–L05 เมื่อตอบผิด | ภารกิจเดิม | VERIFIED | VERIFIED | BLOCKED (ไม่มีภาพมาสคอต) | VERIFIED | – → 8.6 |
-| D5 | 763:4210 | Step · TravelerCard | L03 | P2 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 39.6 → 3.9 |
+| D5 | 763:4210 | CompletionScreen · TravelerCard | L03 | P2 | ใช้แบบเดิมตามที่ Mesa ขอ | VERIFIED | VERIFIED | ไม่เทียบกับ Figma | – |
 | P2 | 763:4398 | StoryClip | D5 | K5 | BLOCKED | VERIFIED | VERIFIED | BLOCKED | 74.5 → 74.5 |
 | K5 | 763:4433 | Step | P2 | K_SOC | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 63.6 → 11.8 |
 | K_SOC | 763:4511 | Step | K5 | ST2 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 63.7 → 11.9 |
@@ -49,8 +49,8 @@
 | E2 | 764:4809 | Step | E1 | E3 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 40.5 → 18.2 |
 | E3 | 764:4897 | Temple | E1 / E2 | P2_CONT | VERIFIED | VERIFIED | BLOCKED (ไม่มีภาพมาสคอต) | VERIFIED | 40.6 → 38.3 |
 | P2_CONT | 764:4962 | StoryClip | E3 | E5 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 15.5 → 15.5 |
-| E5 | 764:4997 | Step · TravelerCard | P2_CONT | C2 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 49.8 → 5.5 |
-| C2 | 764:5270 | Step | E5 | WANG_PRE / SUMMER_PRE | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 39.3 → 21.4 |
+| E5 | 764:4997 | CompletionScreen · TravelerCard | P2_CONT | C2 | ใช้แบบเดิมตามที่ Mesa ขอ | VERIFIED | VERIFIED | ไม่เทียบกับ Figma | – |
+| C2 | 764:5270 | Step | E5 | หน้าจบตอน 4 → WANG_PRE / SUMMER_PRE | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 39.3 → 21.4 |
 | WANG_PRE | 764:5296 | StoryClip | C2 | WANG_K | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 21.5 → 21.4 |
 | WANG_K | 764:5331 | Step | WANG_PRE | WANG_CONT | VERIFIED | VERIFIED | BLOCKED (ไม่มีภาพมาสคอต) | VERIFIED | 51.9 → 1.8 |
 | WANG_CONT | 764:5383 | StoryClip | WANG_K | WANG_TICKET | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 79.5 → 79.5 |
@@ -59,7 +59,7 @@
 | SUMMER_K | 764:3780 | Step | SUMMER_PRE | SUMMER_CONT | VERIFIED | VERIFIED | BLOCKED (ไม่มีภาพมาสคอต) | VERIFIED | 66.3 → 2.8 |
 | SUMMER_CONT | 764:3832 | StoryClip | SUMMER_K | SUMMER_TICKET | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 67.2 → 67.2 |
 | SUMMER_TICKET | 764:3867 | Step | SUMMER_CONT | C3 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 35.1 → 8.5 |
-| C3 | 764:3898 | Step | WANG_TICKET / SUMMER_TICKET | NANLUO_PRE / TSINGHUA_PRE | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 43.4 → 26.9 |
+| C3 | 764:3898 | Step | WANG_TICKET / SUMMER_TICKET | หน้าจบตอน 5 → NANLUO_PRE / TSINGHUA_PRE | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 43.4 → 26.9 |
 | NANLUO_PRE | 764:3924 | StoryClip | C3 | NANLUO_K | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 14.5 → 14.5 |
 | NANLUO_K | 764:3959 | Step | NANLUO_PRE | NANLUO_CONT | VERIFIED | VERIFIED | BLOCKED (ไม่มีภาพมาสคอต) | VERIFIED | 34.1 → 3 |
 | NANLUO_CONT | 764:4010 | StoryClip | NANLUO_K | NANLUO_TICKET | BLOCKED | VERIFIED | VERIFIED | BLOCKED | 62.3 → 62.3 |
@@ -88,7 +88,7 @@
 | G4 | 764:5529 | Step | WRAP5 | L05 (ห่อใหม่: G2_FREE) | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 14.7 → 3.8 |
 | G5 | 764:5590 | Step | WRAP5 | L05 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 11.7 → 3.3 |
 | L05 | 764:5634 | Step · WordOrder | G4 / G5 | G6 (ผิด: D3) | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 26.8 → 5.6 |
-| G6 | 764:5802 | Step · TravelerCard | L05 | P4 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 31.1 → 3.4 |
+| G6 | 764:5802 | CompletionScreen · TravelerCard | L05 | P4 | ใช้แบบเดิมตามที่ Mesa ขอ | VERIFIED | VERIFIED | ไม่เทียบกับ Figma | – |
 | P4 | 764:6056 | StoryClip | G6 | R5 | BLOCKED | VERIFIED | VERIFIED | BLOCKED | 49.5 → 49.5 |
 | R5 | 764:6092 | Step · TravelerCard | P4 | POST_START | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 38 → 18.7 |
 | POST_START | 764:6421 | Step | R5 | POST1 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | 18.9 → 5.3 |

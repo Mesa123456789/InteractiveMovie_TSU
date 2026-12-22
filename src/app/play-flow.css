@@ -255,19 +255,6 @@
 .pf-call button { display: grid; place-items: center; flex: none; width: calc(46 * var(--c)); height: calc(46 * var(--c)); padding: 0; border: calc(2 * var(--c)) solid #e3c77d; border-radius: 50%; background: #315741; color: #e3c77d; }
 .pf-call svg { width: 46%; }
 
-/* ── D5, E5, G6 ──────────────────────────────────────────────────── */
-.pf-memory { border-radius: calc(16 * var(--u)); background: #f7efdc; color: #1a120c; text-align: left; }
-.pf .pf-memory small { color: #86642a; font-weight: 500; }
-.pf .pf-memory small.pf-sub { color: #7a5a3c; font-weight: 400; }
-.pf .pf-memory b { font-weight: 600; line-height: 1.5; }
-.pf-memorypic { border-radius: calc(10 * var(--u)); background: center / contain no-repeat; }
-.pf-memorypic i { position: absolute; inset: 56% 0 auto; text-align: center; font-style: normal; font-weight: 600; font-size: calc(9 * var(--u)); }
-.pf-nextclip { background: #1a120c; color: #f2e8ce; box-shadow: inset 0 0 0 1px #86642a; }
-.pf .pf-nextclip small { color: #e3c77d; }
-.pf-nextclip .pf-memorypic { background-size: cover; }
-.pf .pf-playmark { display: grid; place-items: center; border: calc(2 * var(--u)) solid #f2e8ce; border-radius: 50%; background: #140e0ab3; color: #f2e8ce; }
-.pf-playmark svg { width: 45%; }
-
 /* ── E1, E2 ──────────────────────────────────────────────────────── */
 .pf-wishes .ff-wish span { font-family: var(--font-text); }
 .pf-wishtag figcaption { position: absolute; top: 55.5%; left: 8%; right: 8%; text-align: center; color: #1a120c; font-weight: 600; font-size: calc(23 * var(--u)); }
@@ -482,7 +469,7 @@
   .pf :is(.pf-pill-dark, .pf-pill-red, .pf-count) { padding: 4px 16px; }
   .pf .pf-keep { position: relative; left: auto; top: auto; flex: none; --u: calc(var(--fit, min(86vw, 380px)) / var(--w)); }
   .pf .pf-keep .pf-btn { font-size: 15px; }
-  .pf :is(.pf-tile, .pf-food, .pf-memory) { --fit: min(40vw, 190px); }
+  .pf :is(.pf-tile, .pf-food) { --fit: min(40vw, 190px); }
   .pf .pf-guidecard { --fit: min(40vw, 230px); }
   .pf .pf-food { --fit: min(27vw, 160px); }
   .pf .pf-wishtag { --fit: 110px; }

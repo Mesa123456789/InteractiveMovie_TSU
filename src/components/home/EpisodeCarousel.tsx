@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
-import { Check, ChevronLeft, ChevronRight, Lock } from "lucide-react";
+import { ChevronLeft, ChevronRight, Lock, Play } from "lucide-react";
 import { episodes } from "@/data/episodes";
 import { asset, episodeArtwork } from "@/data/asset-mapping";
 import type { EpisodeStatus } from "@/features/final/episodes";
@@ -14,7 +14,6 @@ type EpisodeCarouselProps = {
   duration: number;
   spotlightId: EpisodeId | null;
   statusOf: (id: EpisodeId) => EpisodeStatus;
-  journeyProgress: (id: EpisodeId) => number | undefined;
   onSelect: (id: EpisodeId, origin: HTMLButtonElement) => void;
 };
 
@@ -23,7 +22,6 @@ export function EpisodeCarousel({
   duration,
   spotlightId,
   statusOf,
-  journeyProgress,
   onSelect,
 }: EpisodeCarouselProps) {
   const railRef = useRef<HTMLDivElement>(null);
@@ -127,8 +125,21 @@ export function EpisodeCarousel({
 
   return (
     <section className="episode-section" id="episodes" aria-labelledby="episodes-title">
-      <h2 id="episodes-title" className="sr-only">เรื่องราวการเดินทาง</h2>
-      <span className="section-divider" aria-hidden="true" />
+      <div className="section-heading">
+        <span className="section-knot" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <path
+              d="M14 3.5L18.2 7.7L14 11.9L9.8 7.7L14 3.5ZM14 16.1L18.2 20.3L14 24.5L9.8 20.3L14 16.1ZM3.5 14L7.7 9.8L11.9 14L7.7 18.2L3.5 14ZM16.1 14L20.3 9.8L24.5 14L20.3 18.2L16.1 14Z"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+            <circle cx="14" cy="14" r="2.2" fill="currentColor" />
+          </svg>
+        </span>
+        <h2 id="episodes-title">เรื่องราวการเดินทาง</h2>
+        <span className="section-divider" aria-hidden="true" />
+      </div>
 
       <div className="episode-carousel-shell">
         <div
@@ -146,15 +157,15 @@ export function EpisodeCarousel({
             const active = status === "in_progress";
             const isSpotlight = unlocked && spotlightId === episode.id;
             const watching = main.started && !main.done && main.episode === episode.id;
-            const progressRatio =
-              journeyProgress(episode.id) ?? (watching && duration ? Math.min(1, main.time / duration) : 0);
-            const statusText = complete
-              ? "ดูอีกครั้ง"
-              : active
-                ? `▶ เล่นต่อ · ${Math.round(progressRatio * 100)}%`
-                : unlocked
-                  ? "เริ่มรับชม"
-                  : "ดูตอนก่อนหน้าให้จบก่อน";
+            const progressRatio = complete
+              ? 1
+              : watching
+                ? duration
+                  ? Math.min(1, Math.max(0.16, main.time / duration))
+                  : 0.48
+                : active
+                  ? 0.42
+                  : 0;
             const picture = asset(episodeArtwork[episode.id], "image") ?? asset(episode.image, "image");
             const cardAria = `${episode.title} — ${
               complete ? "รับชมแล้ว" : active ? "กำลังเดินทาง" : unlocked ? "พร้อมรับชม" : "ยังไม่ปลดล็อก"
@@ -193,17 +204,24 @@ export function EpisodeCarousel({
                         sizes="(max-width: 630px) 62vw, 16vw"
                       />
                     )}
-                    {!unlocked && <Lock className="episode-lock" strokeWidth={2} aria-hidden="true" />}
-                    {complete && (
-                      <span className="episode-done" aria-hidden="true">
-                        <Check strokeWidth={2} />
+                    <span className="episode-shade" />
+                    <span className="episode-code">EP.{String(episode.id).padStart(2, "0")}</span>
+
+                    {!unlocked && (
+                      <span className="episode-lock-badge" aria-hidden="true">
+                        <Lock size={19} strokeWidth={1.8} />
                       </span>
                     )}
-                  </span>
-                  <span className="episode-body">
-                    <span className="episode-code">EP.{episode.id}</span>
-                    <strong className="episode-title-text">{episode.title}</strong>
-                    {active && (
+
+                    <span className="episode-overlay-bottom">
+                      <span className="episode-overlay-head">
+                        <strong className="episode-title-text">{episode.title}</strong>
+                        {isSpotlight && (
+                          <span className="episode-play-pill" aria-hidden="true">
+                            <Play size={13} fill="currentColor" strokeWidth={1.6} />
+                          </span>
+                        )}
+                      </span>
                       <span className="episode-track">
                         <motion.span
                           className="episode-meter"
@@ -212,8 +230,7 @@ export function EpisodeCarousel({
                           transition={{ duration: 0.6, delay: 0.25 + index * 0.05, ease: [0.22, 1, 0.36, 1] }}
                         />
                       </span>
-                    )}
-                    <span className="episode-status">{statusText}</span>
+                    </span>
                   </span>
                 </button>
               </div>

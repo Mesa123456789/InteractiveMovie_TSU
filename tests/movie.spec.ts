@@ -86,7 +86,7 @@ test("homepage displays streaming hero and six episode cards in first viewport",
   await expect(page.locator(".hero-actions")).toHaveAttribute("aria-busy", "false");
   await expect(page.locator(".home-page .grain")).toHaveCount(0);
   await expect(page.locator(".site-header .brand")).toHaveCount(0);
-  await expect(page.locator("#film-title")).toBeVisible();
+  await expect(page.getByTestId("movie-logo")).toBeVisible();
   await expect(page.locator("#episodes")).toBeVisible();
   await expect(page.locator(".episode-card")).toHaveCount(6);
   await expect(page.locator(".episode-card").first()).toBeInViewport();

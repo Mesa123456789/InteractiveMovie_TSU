@@ -23,13 +23,13 @@ export function sceneArt(id: Screen): SceneArt | undefined {
     case "C1": case "K_LANG": return art("breakfast", 0.14, "stage");
     case "T01": case "D1": case "L01": case "L02": case "L03": return art("breakfast", 0.14, "panel");
     case "T02": return art("language-scroll", 0.14, "panel");
-    case "D5": return art("language-scroll", 0.22, "panel");
+    case "D5": return art("language-scroll", 0.22, "stage");
     case "K5": case "K_SOC": case "V01": case "V02": return art("lama-temple", 0.14, "stage");
     case "T03": case "E1": case "E2": return art("lama-temple", 0.14, "panel");
-    case "E5": return art("lama-temple", 0.22, "panel");
+    case "E5": return art("lama-temple", 0.22, "stage");
     case "C2": return art("summer-palace", 0.14, "stage");
     case "C3": return art("hutong", 0.14, "stage");
-    case "G6": return art("dumpling-kitchen", 0.22, "panel");
+    case "G6": return art("dumpling-kitchen", 0.22, "stage");
     case "R5": return art("shichahai", 0.34, "stage");
     case "T04": case "L04": case "L05": case "F01": case "F02": case "G2_FREE": case "G1":
     case "WRAP1": case "WRAP2": case "WRAP3": case "WRAP4": case "WRAP5":

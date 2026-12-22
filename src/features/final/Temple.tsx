@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { cinemaEase } from "@/lib/motion";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { GoldenBloom, Sparkles } from "@/components/ui/GoldenBloom";
 import { icon } from "@/data/figma-art";
 import { Hint, box } from "./Stage";
@@ -40,8 +40,11 @@ export function WishTags({ labels, chosen, choose }: { labels: readonly string[]
 export function PrayerWheel({ wish, label, title, hint, done }: {
   wish?: number; label: string; title: string; hint: string; done: () => void;
 }) {
+  const reduced = useReducedMotion();
   const [held, hold] = useState(false);
-  const [progress, setProgress] = useState(0);
+  // Whole percent only: the page redraws at most 100 times per turn instead of on every frame.
+  const [percent, setPercent] = useState(0);
+  const progress = useRef(0);
   const [revealed, reveal] = useState(false);
   const finished = useRef(false);
   const speed = useRef(0);
@@ -55,7 +58,8 @@ export function PrayerWheel({ wish, label, title, hint, done }: {
       before = now;
       // Ease in: the wheel gathers speed the longer it is held (about 2.4s to a full turn).
       speed.current = Math.min(0.62, speed.current + step * 0.9);
-      setProgress((p) => Math.min(1, p + speed.current * step));
+      progress.current = Math.min(1, progress.current + speed.current * step);
+      setPercent(Math.floor(progress.current * 100));
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -66,22 +70,21 @@ export function PrayerWheel({ wish, label, title, hint, done }: {
   }, [held]);
 
   useEffect(() => {
-    if (progress < 1 || finished.current) return;
+    if (percent < 100 || finished.current) return;
     finished.current = true;
     hold(false);
     reveal(true);
     const timer = window.setTimeout(done, 1700);
     return () => window.clearTimeout(timer);
-  }, [progress, done]);
+  }, [percent, done]);
 
-  const percent = Math.round(progress * 100);
   const start = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (finished.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     hold(true);
   };
   return (
-    <section className="ff-wheelscene" data-held={held} data-done={revealed} style={{ "--turn": progress } as React.CSSProperties}>
+    <section className="ff-wheelscene" data-held={held} data-done={revealed} style={{ "--turn": percent / 100 } as React.CSSProperties}>
       <div className="ff-wheel-photo" aria-hidden="true">
         <span className="ff-wheel-light" />
         {Array.from({ length: 10 }, (_, i) => <i key={i} className="ff-bokeh" style={{ "--i": i } as React.CSSProperties} />)}
@@ -132,12 +135,13 @@ export function PrayerWheel({ wish, label, title, hint, done }: {
           <motion.div className="ff-wish-reveal" role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}>
             <GoldenBloom />
-            <span className="ff-wish-flash" aria-hidden="true" />
-            <motion.figure initial={{ opacity: 0, scale: 0.6, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.9, ease: cinemaEase, delay: 0.18 }}>
+            {/* The same press as a new stamp on the traveler card (TravelerCard): transform and opacity only. */}
+            <motion.figure initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 1.9, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
+              transition={{ duration: 0.42, ease: [0.5, 0, 0.75, 0], delay: 0.3 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={wishArt(wish, true)} alt="" />
               <figcaption>{label}</figcaption>
+              <span className="ff-wish-ring" aria-hidden="true" />
               <Sparkles count={12} />
             </motion.figure>
             <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.5 }}>

@@ -31,16 +31,9 @@ export function Navbar() {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, []);
-  const items = [{ href: "/", text: "หน้าหลัก" }, { href: "/journey", text: "การเดินทาง" }];
+  const items = [{ href: "/", text: "หน้าแรก" }, { href: "/journey", text: "การเดินทาง" }];
   return (
     <header className="site-header">
-      {path === "/" && (
-        <span className="nav-title">
-          {/* eslint-disable-next-line @next/next/no-img-element -- small SVG stamp from Figma */}
-          <img src="/figma/stamp/wei-stamp.svg" alt="" />
-          ร่วมค้นพบไปกับหมวย
-        </span>
-      )}
       <nav aria-label="เมนูหลัก" className="main-nav">
         {items.map(({ href, text }) => (
           <Link key={href} href={href} aria-current={href === path ? "page" : undefined} onClick={() => { if (menuRef.current) menuRef.current.open = false; }}>

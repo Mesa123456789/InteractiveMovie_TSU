@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check, Play } from "lucide-react";
+import { Check } from "lucide-react";
 import { copy, questions, screens } from "./content";
 import { missions, type Trip } from "./progress";
 import { speak } from "./Film";
@@ -20,7 +20,8 @@ import { AnswerCard } from "@/components/ui/AnswerCard";
 import { GoldenBloom, Sparkles } from "@/components/ui/GoldenBloom";
 import { useScreenTelemetry } from "./telemetry";
 import { ShareCard } from "./Card";
-import { StampReward, CardReveal } from "./StampReward";
+import { CompletionScreen } from "@/components/ui/CompletionScreen";
+import { CardReveal } from "./StampReward";
 import { TravelerCard, TravelerCardBack } from "@/components/traveler/TravelerCard";
 import { TitleReward } from "@/components/traveler/TitleReward";
 import { TitleToken } from "@/components/traveler/TitleToken";
@@ -668,27 +669,6 @@ export function Step({ trip, update, name, playerId, episode, wish, write }: Pro
         </>
       );
     }
-    if (id === "D5" || id === "E5" || id === "G6") {
-      const badge = ["D5", "E5", "G6"].indexOf(id);
-      const topic = trip.wish === undefined ? "" : copy.E1[3 + trip.wish];
-      return (
-        <StampReward
-          card={<TravelerCard trip={trip} name={name} playerId={playerId} wish={wish} highlight={{ stamp: badge, level: true }} />}
-          level={inline(["Lv.1 → Lv.2 ลูกค้าหน้าใหม่ 新客", "Lv.2 → Lv.3 คนคุ้นทาง 熟人", "Lv.3 คนคุ้นทาง 熟人 · ครบ 3 ตราแล้ว"][badge])}
-          note={badge === 2 ? "ดูตอนจบให้ครบเพื่อเลื่อนเป็นขาประจำแห่งปักกิ่ง" : undefined}
-          heading={["หมวยสั่งอาหารได้แล้ว!", "ได้ตราความหวัง!", "ได้ตรารสชาติ! ครบ 3 ตรา"][badge]}
-          detail={inline(["ได้ตรา 言 สื่อสาร · เก็บประโยคนี้ไว้ในบัตรกัน", "ได้ตรา 愿 ความหวัง · พรของคุณอยู่หลังบัตรแล้ว", "ห่อเกี๊ยวได้สวยเหมือนที่บ้าน"][badge])}
-          memory={{
-            src: [path(4), wishArt(trip.wish ?? 2), path(16)][badge],
-            tag: badge === 1 ? topic : undefined,
-            title: inline(["โหยว + โน้ต 这个，来一根。", "การ์ดพร · วัดลามะ", "รูปเกี๊ยวที่ห่อเอง"][badge]),
-            sub: ["เก็บไว้ด้านหลังบัตร", topic && trip.wish !== 5 ? "พรเรื่อง" + topic : topic, "Polaroid ด้านหลังบัตร"][badge],
-          }}
-          clip={{ src: path([2, 11, 20][badge]), title: ["หมวยเดินไปวัดลามะ", "ออกจากวัด ไปเที่ยวต่อ", "ลาร้านเกี๊ยว (ตอนจบ)"][badge], icon: <Play /> }}
-          button={action("เก็บและดูเรื่องราวต่อ", within(140, 90)(880, 620, 200, 56))}
-        />
-      );
-    }
     if (id === "X2")
       return (
         <>
@@ -863,6 +843,9 @@ export function Step({ trip, update, name, playerId, episode, wish, write }: Pro
     next();
   };
   const step = +id.slice(-1);
+  // The three stamps: 言 after ordering, 愿 after the wish, 味 after wrapping. Two sides, no frame (Mesa, 22 Dec 2026).
+  // Display only: the stamps are derived from the saved missions, so a replay never adds one.
+  const badge = ["D5", "E5", "G6"].indexOf(id);
   const whole = tutorial ? (
     <TutorialScreen data={tutorial} skip={() => leave("skip")} start={() => leave("start")} />
   ) : movie ? (
@@ -873,6 +856,25 @@ export function Step({ trip, update, name, playerId, episode, wish, write }: Pro
   ) : id === "E3" ? (
     <PrayerWheel wish={trip.wish} label={trip.wish === undefined ? "" : copy.E1[3 + trip.wish]} title={t[2]} hint={t[5]}
       done={() => next()} />
+  ) : badge >= 0 ? (
+    <CompletionScreen
+      card={<TravelerCard trip={trip} name={name} playerId={playerId} wish={wish} highlight={{ stamp: badge, level: true }} />}
+      kicker={id === "E5" ? "จบตอนที่ 3" : "ได้ตราใหม่"}
+      heading={["หมวยสั่งอาหารได้แล้ว!", "ได้ตราความหวัง!", "ได้ตรารสชาติ! ครบ 3 ตรา"][badge]}
+      detail={
+        <ZhText interactive={false}>{[
+          "ได้ตรา 言 สื่อสาร · เก็บประโยคนี้ไว้ในบัตรกัน",
+          "ได้ตรา 愿 ความหวัง · พรของคุณบันทึกไว้ในบัตรแล้ว",
+          "ดูตอนจบให้ครบเพื่อเลื่อนเป็นขาประจำแห่งปักกิ่ง",
+        ][badge]}</ZhText>
+      }
+      memory={
+        badge === 1 && trip.wish !== undefined
+          ? { src: wishArt(trip.wish, true), alt: "ป้ายขอพร", cutout: true }
+          : { src: path([4, 11, 16][badge]), alt: ["ปาท่องโก๋", "ป้ายขอพร", "เกี๊ยว"][badge], cutout: badge !== 1 }
+      }
+      actions={<button className="action primary" onClick={() => next()}>เก็บและดูเรื่องราวต่อ</button>}
+    />
   ) : id.startsWith("WRAP") ? (
     <WrapStep
       key={id}
@@ -886,7 +888,7 @@ export function Step({ trip, update, name, playerId, episode, wish, write }: Pro
 
   const art = sceneArt(id);
   // Screens whose own panel already carries the gold corners do not repeat them on the stage.
-  const framed = id !== "SHICHAHAI_TICKET" && (!whole ? !/^(PRE|POST\d|REVIEW|L\d|F0|G\d|D\d|E\d)/.test(id) && !id.endsWith("_K") : movie || id === "E3");
+  const framed = id !== "SHICHAHAI_TICKET" && (!whole ? !/^(PRE|POST\d|REVIEW|L\d|F0|G\d|D\d|E\d)/.test(id) && !id.endsWith("_K") : movie || badge >= 0 || id === "E3");
   return (
     <div
       data-screen={id}

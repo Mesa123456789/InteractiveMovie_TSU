@@ -12,7 +12,7 @@ import { useMovieStore } from "@/stores/useMovieStore";
 import { episodes } from "@/data/episodes";
 import { episodeSummaries } from "@/data/episode-summaries";
 import { episodeStatuses } from "./episodes";
-import { isPast, resolveEntry, type Entry, type EntryRequest } from "./episode-entry";
+import { finishedBetween, isPast, resolveEntry, type Entry, type EntryRequest } from "./episode-entry";
 import { wishArt } from "./Temple";
 import type { EpisodeId } from "@/types/movie";
 
@@ -27,6 +27,8 @@ export function FinalFlow({ playerId, name, request = {} }: { playerId: string; 
   // A replay runs on a copy of the trip and never saves, so research data and progress stay as the first play left them.
   const [copyTrip, setCopyTrip] = useState<Trip>();
   const [replayEnded, setReplayEnded] = useState(false);
+  // Episode reward shown above the next screen (display only; the move itself is already saved).
+  const [finished, setFinished] = useState<EpisodeId[]>([]);
   if (!entry && saved.trip && hydrated) {
     const decided = resolveEntry(request, saved.trip, main, legacyUnlocked);
     setEntry(decided);
@@ -43,7 +45,9 @@ export function FinalFlow({ playerId, name, request = {} }: { playerId: string; 
       if (isPast(nextTrip, replay.until)) return setReplayEnded(true);
       return setCopyTrip({ ...nextTrip, revision: current.revision + 1 });
     }
-    // The Play Flow has no extra screen between a choice and the next clip: rewards are D5, E5, G6 and R5 only.
+    // Episodes completed by this move. EP3 (E5) and EP6 (P4 → R5) already end on their own reward screen.
+    const done = ["E5", "P4"].includes(current.screen) ? [] : finishedBetween(current, nextTrip);
+    if (done.length) setFinished(done);
     saved.update(patch);
   }
 
@@ -72,6 +76,21 @@ export function FinalFlow({ playerId, name, request = {} }: { playerId: string; 
             )}
             {home}
           </>
+        }
+      />
+    );
+  } else if (trip && finished.length) {
+    overlay = (
+      <EpisodeReward
+        key={"done-" + finished.join("-")}
+        trip={trip}
+        name={name}
+        playerId={playerId}
+        episodes={finished}
+        actions={
+          <button className="action primary" autoFocus onClick={() => setFinished([])}>
+            เก็บและดูเรื่องราวต่อ
+          </button>
         }
       />
     );

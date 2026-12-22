@@ -52,6 +52,29 @@ export function HomeDecorations() {
           />
         ))}
       </div>
+
+      {/* Bottom Chinese cloud & golden wave border */}
+      <svg className="home-wave-border" viewBox="0 0 1920 92" preserveAspectRatio="none" fill="none">
+        <defs>
+          <linearGradient id="wave-crimson-1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#2f7652" stopOpacity="0.9" />
+            <stop offset="30%" stopColor="#19432e" stopOpacity="0.72" />
+            <stop offset="70%" stopColor="#286848" stopOpacity="0.76" />
+            <stop offset="100%" stopColor="#338159" stopOpacity="0.92" />
+          </linearGradient>
+          <linearGradient id="wave-gold-line" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#e8c36c" stopOpacity="0.82" />
+            <stop offset="22%" stopColor="#9b6e26" stopOpacity="0.35" />
+            <stop offset="50%" stopColor="#f5da8c" stopOpacity="0.55" />
+            <stop offset="78%" stopColor="#9b6e26" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#e8c36c" stopOpacity="0.82" />
+          </linearGradient>
+        </defs>
+        <path d="M0 44 C210 12 390 78 650 62 C910 46 1060 22 1320 52 C1560 78 1740 24 1920 38 V92 H0 Z" fill="url(#wave-crimson-1)" />
+        <path d="M0 58 C240 28 450 84 740 68 C1000 54 1180 32 1460 62 C1690 86 1810 42 1920 52 V92 H0 Z" fill="#0f271b" fillOpacity="0.78" />
+        <path d="M0 44 C210 12 390 78 650 62 C910 46 1060 22 1320 52 C1560 78 1740 24 1920 38" stroke="url(#wave-gold-line)" strokeWidth="1.5" />
+        <path d="M0 58 C240 28 450 84 740 68 C1000 54 1180 32 1460 62 C1690 86 1810 42 1920 52" stroke="url(#wave-gold-line)" strokeWidth="0.9" strokeOpacity="0.55" />
+      </svg>
     </div>
     </>
   );

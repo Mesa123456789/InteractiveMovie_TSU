@@ -184,7 +184,6 @@ button.zh-tap:active { background: #e3c77d33; }
   translate: -50% -50%;
   border-radius: 50%;
   background: radial-gradient(closest-side, #fff2c8c0, #ffd98a55 45%, transparent 75%);
-  mix-blend-mode: screen;
   opacity: calc(0.45 + var(--turn) * 0.55);
   animation: light-breathe 3.4s var(--ease-in-out) infinite;
 }
@@ -201,7 +200,6 @@ button.zh-tap:active { background: #e3c77d33; }
   border-radius: 50%;
   background: #fff3d1;
   opacity: 0.55;
-  mix-blend-mode: screen;
   animation: bokeh-float calc(4s + var(--i) * 0.4s) var(--ease-in-out) infinite alternate;
 }
 @keyframes bokeh-float { to { translate: 0 -14px; opacity: 0.25; } }
@@ -212,11 +210,8 @@ button.zh-tap:active { background: #e3c77d33; }
   top: calc((100% - 194px) * 0.65);
   width: clamp(64px, 6.7vw, 97px);
   transform-origin: 50% 0;
-  rotate: calc(var(--turn) * 14deg);
-  filter: drop-shadow(0 4px 0 #1a120c55);
   animation: tag-sway 2.4s var(--ease-in-out) infinite;
 }
-.ff-wheelscene[data-held="true"] .ff-wheel-tag { animation-duration: 0.7s; }
 .ff-hold {
   position: absolute;
   left: 50%;
@@ -235,8 +230,8 @@ button.zh-tap:active { background: #e3c77d33; }
   transition: scale var(--dur-ui) var(--ease-out);
 }
 .ff-hold svg { width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
-.ff-hold-track { fill: none; stroke: #fff2c8b3; stroke-width: 4; filter: drop-shadow(0 0 10px #ffe3a0); }
-.ff-hold-fill { fill: none; stroke: var(--gold-light); stroke-width: 6; stroke-linecap: round; filter: drop-shadow(0 0 8px #ffd27a); }
+.ff-hold-track { fill: none; stroke: #fff2c8b3; stroke-width: 4; }
+.ff-hold-fill { fill: none; stroke: var(--gold-light); stroke-width: 6; stroke-linecap: round; }
 .ff-wheelscene[data-held="true"] .ff-hold { scale: 0.95; }
 .ff-hold:not(:disabled) { animation: ring-pulse 2.2s var(--ease-in-out) infinite; }
 .ff-wheelscene[data-held="true"] .ff-hold { animation: none; }
@@ -297,28 +292,21 @@ button.zh-tap:active { background: #e3c77d33; }
   background: radial-gradient(ellipse at 50% 46%, #3b2814e6, #140e0af2 70%);
   color: var(--paper-light);
 }
-.ff-wish-flash {
+/* Ring of a new stamp (stamp-ring in traveler.css), sized for the wish tag. */
+.ff-wish-ring {
   position: absolute;
-  left: 50%;
-  top: 46%;
-  width: 120vmax;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background:
-    radial-gradient(closest-side, #fffaf0 0, #ffe7a6cc 8%, #e3c77d55 22%, transparent 48%),
-    repeating-conic-gradient(from 0deg, #ffe3a022 0 4deg, transparent 4deg 18deg);
-  mask: radial-gradient(closest-side, #000 30%, transparent 70%);
-  animation: wish-flash 1.6s var(--ease-cinema) forwards;
+  inset: 0;
+  border: 4px solid #e3c77d;
+  border-radius: 22%;
+  opacity: 0;
   pointer-events: none;
+  animation: stamp-ring 900ms 0.7s var(--ease-out) both;
 }
-@keyframes wish-flash {
-  0% { opacity: 0; scale: 0.2; rotate: 0deg; }
-  18% { opacity: 1; }
-  100% { opacity: 0.55; scale: 1; rotate: 24deg; }
-}
+/* The scene behind the reveal is covered: stop painting its lights. */
+.ff-wheelscene[data-done="true"] :is(.ff-wheel-photo, .ff-wheel-tag, .ff-hold) { visibility: hidden; animation: none; }
+.ff-wheelscene[data-done="true"] .ff-wheel-photo * { animation: none; }
 .ff-wish-reveal figure { position: relative; display: grid; justify-items: center; }
-.ff-wish-reveal img { width: clamp(150px, 14vw, 210px); filter: drop-shadow(0 0 28px #ffd98a88) drop-shadow(0 4px 0 #1a120c66); }
+.ff-wish-reveal img { width: clamp(150px, 14vw, 210px); display: block; }
 .ff-wish-reveal figcaption {
   position: absolute;
   top: 55.5%;
@@ -360,7 +348,6 @@ button.zh-tap:active { background: #e3c77d33; }
 
 /* D5/E5/G6 badge: the card rises out of a gold flash from its centre. */
 .ff-badge-card { position: relative; isolation: isolate; }
-.ff-badge-card > .ff-wish-flash { width: 70vmin; top: 50%; z-index: -1; }
 
 .ff-paper[aria-checked="true"] { animation: select-pop var(--dur-ui) var(--ease-out); }
 .ff .ff-wish, .ff .ff-wish:hover, .ff .ff-wish:focus-visible { box-shadow: none; background: none; }

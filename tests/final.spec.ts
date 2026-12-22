@@ -31,7 +31,9 @@ test("final Flow · complete trip, retry, tickets, restore and export", async ({
       continue;
     }
     const id = (await stage.getAttribute("data-screen")) as string;
-    if (["PRE1", "S5", "S6", "L01", "D5", "T01", "T02", "T03", "T04", "D1", "E1", "E5", "F02", "WRAP1", "WRAP2", "WRAP3", "WRAP4", "WRAP5", "G5", "R5", "X2"].includes(id)) {
+    if (["PRE1", "S5", "S6", "L01", "D5", "T01", "T02", "T03", "T04", "D1", "E1", "E5", "G6", "F02", "WRAP1", "WRAP2", "WRAP3", "WRAP4", "WRAP5", "G5", "R5", "X2"].includes(id)) {
+      const stamp = ["D5", "E5", "G6"].indexOf(id);
+      if (stamp >= 0) await expect(stage.locator('.tc-stamps li[data-on="true"]')).toHaveCount(stamp + 1);
       if (["S5", "S6", "D5", "E5", "R5", "X2"].includes(id)) await page.waitForTimeout(1800);
       await page.screenshot({ path: info.outputPath(id + ".png") });
       await page.setViewportSize({ width: 390, height: 844 });
@@ -134,8 +136,8 @@ test("final Flow · complete trip, retry, tickets, restore and export", async ({
     }
     await expect(page.locator(`[data-screen="${id}"]`)).toHaveCount(0);
   }
-  // The Play Flow has no reward screen between frames; the overlay belongs to the end of a replayed episode (below).
-  expect(seenRewards).toEqual([]);
+  // EP1–2 (after C1), EP4 (after C2) and EP5 (after C3) end with the reward overlay; EP3 and EP6 end on E5 and R5.
+  expect(seenRewards).toEqual(["จบตอนที่ 1–2", "จบตอนที่ 4", "จบตอนที่ 5"]);
   await expect(stage).toHaveAttribute("data-screen", "X2");
   await expect.poll(async () => (await (await page.request.get("/api/final-flow")).json()).trip.screen).toBe("X2");
   const { trip } = await (await page.request.get("/api/final-flow")).json();
@@ -243,21 +245,27 @@ test("final Flow · the other branches lead where the Play Flow says", async ({ 
     await range.fill((await range.getAttribute("max"))!);
   };
   const main = (id: string) => at(id).locator("button.action").last().click();
+  const collect = () => page.locator(".completion[data-overlay]").getByRole("button", { name: "เก็บและดูเรื่องราวต่อ" }).click();
   const pick = (id: string, i: number) => at(id).locator("button.ff-paper, button.answer-card").nth(i).click();
 
   await start("C1");
   await pick("C1", 1);
+  await collect();
   await film("P1B");
   await expect(at("ST1")).toBeVisible();
 
   await start("C2");
   await pick("C2", 1);
+  await collect();
   for (const place of ["SUMMER", "TSINGHUA", "SHICHAHAI"]) {
     await film(place + "_PRE");
     await main(place + "_K");
     await film(place + "_CONT");
     await main(place + "_TICKET");
-    if (place === "SUMMER") await pick("C3", 1);
+    if (place === "SUMMER") {
+      await pick("C3", 1);
+      await collect();
+    }
   }
   await expect(at("P3").locator(".pf-call")).toContainText("แม่ · สายเรียกเข้า");
 
