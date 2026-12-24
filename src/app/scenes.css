@@ -292,16 +292,6 @@ button.zh-tap:active { background: #e3c77d33; }
   background: radial-gradient(ellipse at 50% 46%, #3b2814e6, #140e0af2 70%);
   color: var(--paper-light);
 }
-/* Ring of a new stamp (stamp-ring in traveler.css), sized for the wish tag. */
-.ff-wish-ring {
-  position: absolute;
-  inset: 0;
-  border: 4px solid #e3c77d;
-  border-radius: 22%;
-  opacity: 0;
-  pointer-events: none;
-  animation: stamp-ring 900ms 0.7s var(--ease-out) both;
-}
 /* The scene behind the reveal is covered: stop painting its lights. */
 .ff-wheelscene[data-done="true"] :is(.ff-wheel-photo, .ff-wheel-tag, .ff-hold) { visibility: hidden; animation: none; }
 .ff-wheelscene[data-done="true"] .ff-wheel-photo * { animation: none; }

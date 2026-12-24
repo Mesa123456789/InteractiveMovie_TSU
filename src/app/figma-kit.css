@@ -27,7 +27,6 @@
 .gold-corners i:nth-child(3) { bottom: 0; left: 0; transform: scaleY(-1); }
 .gold-corners i:nth-child(4) { bottom: 0; right: 0; transform: scale(-1); }
 .ff-stage > .gold-corners { inset: clamp(6px, 1vw, 15px); max-width: none; animation: none; }
-.ff-play > .gold-corners { opacity: 0.6; z-index: 1; }
 :is(.ff-panel, .ff-window) { position: relative; }
 @media (min-width: 761px) { .ff-panel { padding-inline: clamp(40px, 5.4vw, 84px); } }
 :is(.ff-panel, .ff-window, .ff-quiz) > :not(.gold-corners) { position: relative; z-index: 1; }

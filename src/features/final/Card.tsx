@@ -1,14 +1,14 @@
 import { useState } from "react";
 import type { Trip } from "./progress";
 import { copy } from "./content";
-import { cardLevel, levels, stamps as stampList, titles } from "@/components/traveler/TravelerCard";
+import { cardLevel, earnedTitles, levels, stamps as stampList, titles } from "@/components/traveler/TravelerCard";
 import { box } from "./Stage";
 
 /** X2 · save or share the finished card (Figma 766:9872). The 9:16 picture never carries the player's ID. */
 export function ShareCard({ trip, name }: { trip: Trip; name: string }) {
   const [error, setError] = useState(false);
   const level = cardLevel(trip);
-  const title = titles[trip.title ?? 0];
+  const title = earnedTitles(trip).map((i) => titles[i]).join(" · ");
   const stamps = stampList.map((s) => s.zh + " " + s.th);
   const tickets = trip.tickets.map((id) => copy[id + "_TICKET"][3]);
   async function exportCard(share: boolean) {

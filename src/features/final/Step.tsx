@@ -17,12 +17,12 @@ import { PrayerWheel, WishTags, wishArt } from "./Temple";
 import { ZhText, chineseOf } from "@/components/ui/Zh";
 import { pinyinFor } from "@/data/pinyin";
 import { AnswerCard } from "@/components/ui/AnswerCard";
-import { GoldenBloom, Sparkles } from "@/components/ui/GoldenBloom";
+import { GoldenBloom } from "@/components/ui/GoldenBloom";
 import { useScreenTelemetry } from "./telemetry";
 import { ShareCard } from "./Card";
 import { CompletionScreen } from "@/components/ui/CompletionScreen";
 import { CardReveal } from "./StampReward";
-import { TravelerCard, TravelerCardBack } from "@/components/traveler/TravelerCard";
+import { TravelerCard, TravelerCardBack, partTitles } from "@/components/traveler/TravelerCard";
 import { TitleReward } from "@/components/traveler/TitleReward";
 import { TitleToken } from "@/components/traveler/TitleToken";
 import { Canvas, GameWindow, Hint, JadeBubble, MuayLine, Speaker, Tap, box, within } from "./Stage";
@@ -149,6 +149,7 @@ export function Step({ trip, update, name, playerId, episode, wish, write }: Pro
   const [wrong, retry] = useState(false);
   const [privateWish, hide] = useState(true);
   const [solved, setSolved] = useState(false);
+  const [titled, setTitled] = useState(false);
   // Word cards are dealt in a fresh random order each time a language screen opens (indexes stay original).
   const [deal] = useState(() => shuffle([0, 1, 2, 3, 4]));
   const one = picked[0];
@@ -232,7 +233,12 @@ export function Step({ trip, update, name, playerId, episode, wish, write }: Pro
   const kicker = (text: string) => <p className="pf-at pf-c pf-kicker" style={box(0, 64, 1440, undefined, 20)}>{text}</p>;
 
   const movie = /^P[1-4]|_PRE$|_CONT$/.test(id);
-  const reward = ["S5", "S6", "R5", "X2", "G5", "RESULT"].includes(id);
+  // The three stamps: 言 after ordering, 愿 after the wish, 味 after wrapping. Two sides, no frame (Mesa, 22 Dec 2026).
+  // Display only: the stamps are derived from the saved missions, so a replay never adds one.
+  const badge = ["D5", "E5", "G6"].indexOf(id);
+  // Each of these parts gives its title first (Mesa, 24 Dec 2026), then the card with the stamp and the title on it.
+  const award = badge >= 0 && !titled;
+  const reward = award || ["S5", "S6", "R5", "X2", "G5", "RESULT"].includes(id);
 
   function quiz() {
     const review = id.startsWith("REVIEW"),
@@ -624,6 +630,16 @@ export function Step({ trip, update, name, playerId, episode, wish, write }: Pro
   }
 
   function render() {
+    if (award)
+      return (
+        <TitleReward
+          copy={["ได้รับฉายาใหม่", "", "ฉายา · " + ["จบช่วงสั่งอาหาร", "จบช่วงขอพร", "จบช่วงห่อเกี๊ยว"][badge] + " ปั๊มลงบัตรแล้ว", "เก็บลงบัตร"]}
+          options={[partTitles[badge]]}
+          selected={undefined}
+          onSelect={() => {}}
+          onCollect={() => setTitled(true)}
+        />
+      );
     if (id === "S3" || id === "POST_START") {
       const at = within(360, 220);
       return (
@@ -661,7 +677,7 @@ export function Step({ trip, update, name, playerId, episode, wish, write }: Pro
         <>
           {kicker(s6 ? "ได้รับไอเทมใหม่" : "บัตรนักเดินทางเลื่อนระดับ")}
           <CardReveal style={box(400, s6 ? 120 : 140, 640, 400)}>
-            <TravelerCard trip={trip} name={name} playerId={playerId} wish={wish} highlight={s6 ? { title: true } : { level: true }} />
+            <TravelerCard trip={trip} name={name} playerId={playerId} wish={wish} highlight={s6 ? { title: trip.title } : { level: true }} />
           </CardReveal>
           <h1 className="pf-at pf-c pf-title44" style={box(0, 570, 1440, undefined, 44)}>{s6 ? "บัตรนักเดินทาง" : inline("ขาประจำแห่งปักกิ่ง · 老顾客")}</h1>
           <p className="pf-at pf-c pf-line" style={box(0, 634, 1440, undefined, 20)}>{inline(s6 ? "Lv.1 คนผ่านทาง 过客" : "Lv.3 คนคุ้นทาง → Lv.4 ขาประจำ")}</p>
@@ -825,9 +841,7 @@ export function Step({ trip, update, name, playerId, episode, wish, write }: Pro
       <>
         {kicker(t[0])}
         <div className="pf-at pf-token" style={{ ...box(605, 150, 231, 340), "--token-w": "calc(231 * var(--u))" } as React.CSSProperties}>
-          <GoldenBloom />
           <TitleToken title={trip.title ?? 0} swing />
-          <Sparkles count={16} />
         </div>
         <h1 className="pf-at pf-c pf-title44" style={box(0, 580, 1440, undefined, 44)}>{t[1]}</h1>
         <p className="pf-at pf-c pf-line" style={box(0, 644, 1440, undefined, 20)}>{t[2]}</p>
@@ -843,9 +857,6 @@ export function Step({ trip, update, name, playerId, episode, wish, write }: Pro
     next();
   };
   const step = +id.slice(-1);
-  // The three stamps: 言 after ordering, 愿 after the wish, 味 after wrapping. Two sides, no frame (Mesa, 22 Dec 2026).
-  // Display only: the stamps are derived from the saved missions, so a replay never adds one.
-  const badge = ["D5", "E5", "G6"].indexOf(id);
   const whole = tutorial ? (
     <TutorialScreen data={tutorial} skip={() => leave("skip")} start={() => leave("start")} />
   ) : movie ? (
@@ -856,9 +867,9 @@ export function Step({ trip, update, name, playerId, episode, wish, write }: Pro
   ) : id === "E3" ? (
     <PrayerWheel wish={trip.wish} label={trip.wish === undefined ? "" : copy.E1[3 + trip.wish]} title={t[2]} hint={t[5]}
       done={() => next()} />
-  ) : badge >= 0 ? (
+  ) : badge >= 0 && !award ? (
     <CompletionScreen
-      card={<TravelerCard trip={trip} name={name} playerId={playerId} wish={wish} highlight={{ stamp: badge, level: true }} />}
+      card={<TravelerCard trip={trip} name={name} playerId={playerId} wish={wish} highlight={{ stamp: badge, title: partTitles[badge], level: true }} />}
       kicker={id === "E5" ? "จบตอนที่ 3" : "ได้ตราใหม่"}
       heading={["หมวยสั่งอาหารได้แล้ว!", "ได้ตราความหวัง!", "ได้ตรารสชาติ! ครบ 3 ตรา"][badge]}
       detail={
@@ -887,14 +898,15 @@ export function Step({ trip, update, name, playerId, episode, wish, write }: Pro
   ) : null;
 
   const art = sceneArt(id);
+  // The film itself never has them.
   // Screens whose own panel already carries the gold corners do not repeat them on the stage.
-  const framed = id !== "SHICHAHAI_TICKET" && (!whole ? !/^(PRE|POST\d|REVIEW|L\d|F0|G\d|D\d|E\d)/.test(id) && !id.endsWith("_K") : movie || badge >= 0 || id === "E3");
+  const framed = award || id !== "SHICHAHAI_TICKET" && (!whole ? !/^(PRE|POST\d|REVIEW|L\d|F0|G\d|D\d|E\d)/.test(id) && !id.endsWith("_K") : badge >= 0 || id === "E3");
   return (
     <div
       data-screen={id}
       data-art={art?.on}
       data-stage={whole ? undefined : "canvas"}
-      data-frame={["S5", "S6", "R5", "RESULT"].includes(id) || id.endsWith("_TICKET") ? 20 : undefined}
+      data-frame={award || ["S5", "S6", "R5", "RESULT"].includes(id) || id.endsWith("_TICKET") ? 20 : undefined}
       className={"ff-stage " + (movie ? "ff-play" : reward || id.startsWith("WRAP") ? "ff-glow" : "")}
       style={{
         backgroundImage: reward || movie || id.startsWith("WRAP") ? undefined : "url(" + path(background(id, trip.tickets)) + ")",
@@ -904,7 +916,7 @@ export function Step({ trip, update, name, playerId, episode, wish, write }: Pro
     >
       {whole ?? <Canvas>{render()}</Canvas>}
       {art?.on === "stage" && <span className="ff-art" aria-hidden="true" />}
-      {framed && <GoldCorners small={movie} />}
+      {framed && <GoldCorners />}
     </div>
   );
 }

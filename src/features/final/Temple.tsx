@@ -141,7 +141,6 @@ export function PrayerWheel({ wish, label, title, hint, done }: {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={wishArt(wish, true)} alt="" />
               <figcaption>{label}</figcaption>
-              <span className="ff-wish-ring" aria-hidden="true" />
               <Sparkles count={12} />
             </motion.figure>
             <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.5 }}>

@@ -33,7 +33,16 @@ test("final Flow · complete trip, retry, tickets, restore and export", async ({
     const id = (await stage.getAttribute("data-screen")) as string;
     if (["PRE1", "S5", "S6", "L01", "D5", "T01", "T02", "T03", "T04", "D1", "E1", "E5", "G6", "F02", "WRAP1", "WRAP2", "WRAP3", "WRAP4", "WRAP5", "G5", "R5", "X2"].includes(id)) {
       const stamp = ["D5", "E5", "G6"].indexOf(id);
-      if (stamp >= 0) await expect(stage.locator('.tc-stamps li[data-on="true"]')).toHaveCount(stamp + 1);
+      if (stamp >= 0) {
+        // The part gives its title first, then the card shows the new stamp and the title.
+        const title = ["นักสื่อสารข้ามภาษา", "นักสำรวจเรื่องราว", "นักชิมประจำทริป"][stamp];
+        await expect(stage.locator(".title-reward h2")).toHaveText(title);
+        await page.screenshot({ path: info.outputPath(id + "-title.png") });
+        await stage.getByRole("button", { name: "เก็บลงบัตร" }).click();
+        await expect(stage.locator('.tc-stamps li[data-on="true"]')).toHaveCount(stamp + 1);
+        await expect(stage.locator(".tc-title", { hasText: title })).toBeVisible();
+        if (id === "G6") await expect(stage.locator(".tc-title")).toHaveCount(3);
+      }
       if (["S5", "S6", "D5", "E5", "R5", "X2"].includes(id)) await page.waitForTimeout(1800);
       await page.screenshot({ path: info.outputPath(id + ".png") });
       await page.setViewportSize({ width: 390, height: 844 });
@@ -247,6 +256,32 @@ test("final Flow · the other branches lead where the Play Flow says", async ({ 
   const main = (id: string) => at(id).locator("button.action").last().click();
   const collect = () => page.locator(".completion[data-overlay]").getByRole("button", { name: "เก็บและดูเรื่องราวต่อ" }).click();
   const pick = (id: string, i: number) => at(id).locator("button.ff-paper, button.answer-card").nth(i).click();
+
+  // The speaker beside the instruction plays the example sentence.
+  await page.addInitScript(() => {
+    const spoken: string[] = [];
+    Object.assign(window, { spoken });
+    window.speechSynthesis.speak = (line) => void spoken.push(line.text);
+  });
+  await start("L02");
+  await at("L02").locator(".pf-mission .pf-speaker").click();
+  expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual(["这个来一根"]);
+
+  // Film: the controls, the close button and the cursor rest together; there are no gold corners.
+  await start("WANG_PRE");
+  await expect(at("WANG_PRE").locator(".gold-corners")).toHaveCount(0);
+  await page.mouse.move(300, 300);
+  await page.mouse.move(320, 320);
+  const controls = page.locator(".ff-clip-controls");
+  await expect(controls).toHaveCSS("opacity", "1");
+  await expect(controls).toHaveCSS("opacity", "0", { timeout: 5000 });
+  await expect(page.locator(".ff-close")).toHaveCSS("opacity", "0");
+  await expect(page.locator(".ff-clip")).toHaveCSS("cursor", "none");
+  await page.mouse.move(340, 340);
+  await expect(controls).toHaveCSS("opacity", "1");
+  await at("WANG_PRE").getByRole("button", { name: "หยุด" }).click();
+  await page.waitForTimeout(3200);
+  await expect(controls).toHaveCSS("opacity", "1");
 
   await start("C1");
   await pick("C1", 1);

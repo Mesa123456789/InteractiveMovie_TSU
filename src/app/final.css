@@ -580,6 +580,12 @@
   display: grid;
   gap: 10px;
 }
+.ff-clip-controls,
+.ff:has(.ff-clip) :is(.ff-close, .ff-replay-tag) { transition: opacity 260ms var(--ease-out); }
+/* Resting: only the film and its subtitle stay. */
+.ff-clip[data-idle] .ff-clip-controls,
+.ff:has(.ff-clip[data-idle]) :is(.ff-close, .ff-replay-tag) { opacity: 0; pointer-events: none; }
+.ff:has(.ff-clip[data-idle]), .ff:has(.ff-clip[data-idle]) * { cursor: none; }
 .ff-clip-controls input[type="range"] {
   appearance: none;
   width: 100%;

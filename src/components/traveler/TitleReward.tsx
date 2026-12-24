@@ -5,17 +5,17 @@ import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cinemaEase } from "@/lib/motion";
 import { ZhText } from "@/components/ui/Zh";
-import { GoldenBloom, Sparkles } from "@/components/ui/GoldenBloom";
 import { TitleToken } from "./TitleToken";
 import { titles } from "./TravelerCard";
 
 const seal = ["译", "食", "探"];
 
 /**
+ * Also shown when a part ends (D5, E5, G6) with that part's title.
  * S5 · รับฉายาประจำทริป (Figma 763:4778): heading, the tassel badge in the centre, the title, the
  * "เก็บลงบัตร" button. Ties in the pre-test let the player pick between the tied titles first.
- * Reveal: dark → golden light from the centre → badge springs in (0.6 → 1.05 → 1) → light sweep and sparks
- * → gentle swing → name → button. Collect: the badge drops away towards the card (next screen S6).
+ * Reveal: dark → badge springs in (0.6 → 1.05 → 1) → gentle swing → name → button. No light or sparks around the
+ * badge (Mesa, 24 Dec 2026). Collect: the badge drops away towards the card (next screen S6).
  */
 export function TitleReward({
   copy,
@@ -58,10 +58,6 @@ export function TitleReward({
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}
       />
-      <span className="title-reward-lights" aria-hidden="true">
-        <i /><i /><i />
-      </span>
-      <GoldenBloom />
       <motion.p id="title-reward-heading" className="title-reward-kicker" {...step(0.2)}>
         {copy[0]}
       </motion.p>
@@ -86,7 +82,6 @@ export function TitleReward({
               }
             >
               <TitleToken title={i} swing={!leaving} className="title-reward-art" />
-              {active && !reduced && <Sparkles count={16} />}
             </motion.div>
           );
           return choosing ? (

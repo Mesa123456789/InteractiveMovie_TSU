@@ -301,6 +301,10 @@
 /* The large token of S5 and RESULT carries only its drawing in Figma. */
 .pf :is(.title-reward-token, .pf-token) .title-token b { display: none; }
 .tc .title-token[data-locked] b { top: 36%; font-size: calc(var(--token-w) * 0.32); }
+/* No breathing light behind the title badge. */
+.ff-glow:is([data-screen="S5"], [data-screen="RESULT"], :has(.title-reward))::after { content: none; }
+/* Centred texts are wider than they look, so listening buttons stay on top of them. */
+.pf .pf-speaker { z-index: 2; }
 .tc .tc-title { position: absolute; left: 50%; translate: -50% 0; top: 100%; margin: 0; margin-top: calc(var(--u) * 26); font-size: calc(var(--u) * 22); font-weight: 600; }
 .tc[data-level="4"] .tc-title { margin-top: 0; }
 .tc .tc-stamps { grid-template-columns: repeat(3, calc(var(--u) * 140)); column-gap: calc(var(--u) * 24); margin: calc(var(--u) * 12) 0 0; }

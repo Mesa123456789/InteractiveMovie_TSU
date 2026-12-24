@@ -79,12 +79,6 @@
 .tc-stamps img { width: calc(var(--u) * 150); height: calc(var(--u) * 150); display: block; }
 .tc-stamp-name { font-size: calc(var(--u) * 28); font-weight: 500; color: var(--tc-ink); }
 .tc-stamps li[data-on="false"] .tc-stamp-name { color: var(--tc-soft); font-weight: 400; }
-.tc-stamp-ring {
-  position: absolute; left: 50%; top: calc(var(--u) * 75); width: calc(var(--u) * 150); aspect-ratio: 1;
-  translate: -50% -50%; border-radius: 22%; border: calc(var(--u) * 6) solid #e3c77d;
-  opacity: 0; pointer-events: none; animation: stamp-ring 900ms 1.15s var(--ease-out) both;
-}
-@keyframes stamp-ring { 0% { opacity: 0.95; scale: 0.9; } 100% { opacity: 0; scale: 1.6; } }
 .tc-stamps li[data-fresh] img { filter: drop-shadow(0 0 calc(var(--u) * 18) #ffd46bcc); }
 
 .tc-status-label { margin-top: calc(var(--u) * 26); }
@@ -134,37 +128,17 @@
 .tc .title-token[data-locked] b { font-size: calc(var(--u) * 52); }
 .title-token[data-swing] { animation: token-swing 4.2s 1.6s var(--ease-in-out) infinite; }
 @keyframes token-swing { 0%, 100% { rotate: -1.6deg; } 50% { rotate: 1.6deg; } }
-.title-token-sweep {
-  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
-  -webkit-mask: url(/figma/card/token-locked.svg) center / 100% 100%;
-}
-.title-token-sweep::after {
-  content: ""; position: absolute; inset: -20% -60%;
-  background: linear-gradient(105deg, transparent 40%, #fff6dcb3 50%, transparent 60%);
-  translate: -70% 0; animation: token-sweep 1.2s 1.35s var(--ease-in-out) both;
-}
-@keyframes token-sweep { to { translate: 70% 0; } }
-
 /* ---------- Title reward (S5) ---------- */
 .title-reward {
   position: relative; width: 100%; min-height: 100%; display: grid; justify-items: center; align-content: center;
   gap: clamp(10px, 2dvh, 22px); padding: clamp(20px, 6dvh, 64px) 16px; text-align: center; color: var(--paper-light);
 }
-.title-reward > :not(.title-reward-dark, .title-reward-lights, .golden-bloom) { position: relative; z-index: 1; }
+.title-reward > :not(.title-reward-dark) { position: relative; z-index: 1; }
 .title-reward-dark { position: fixed; inset: 0; z-index: 0; background: radial-gradient(ellipse at 50% 42%, #0b070580 0%, #0b070559 45%, transparent 75%); }
-.title-reward-lights { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-.title-reward-lights i {
-  position: absolute; left: 50%; top: 40%; border-radius: 50%; translate: -50% -50%;
-  background: radial-gradient(closest-side, #f3c97a3d, transparent); animation: bloom-in 1.4s var(--ease-cinema) both, bloom-breathe 7s 1.4s var(--ease-in-out) infinite;
-}
-.title-reward-lights i:nth-child(1) { width: 64vmin; height: 52vmin; }
-.title-reward-lights i:nth-child(2) { width: 44vmin; height: 35vmin; animation-delay: 0.15s, 1.6s; }
-.title-reward-lights i:nth-child(3) { width: 26vmin; height: 21vmin; animation-delay: 0.3s, 1.8s; }
 .title-reward-kicker { margin: 0; font-size: clamp(17px, 1.5vw, 22px); color: var(--paper-light); }
 .title-reward-stage { display: flex; align-items: flex-end; justify-content: center; gap: clamp(16px, 4vw, 48px); }
 .title-reward-token { position: relative; --token-w: clamp(150px, 16vw, 230px); width: var(--token-w); }
 .title-reward-stage[data-choosing] .title-reward-token { --token-w: clamp(110px, 11vw, 160px); }
-.title-reward-token .sparkles { inset: -30%; }
 .title-reward-choice {
   display: grid; justify-items: center; gap: 8px; padding: 8px; border: 0; border-radius: 16px; background: none;
   color: var(--paper-light); font: inherit; cursor: pointer;
@@ -241,5 +215,4 @@
 @media (prefers-reduced-motion: reduce) {
   @keyframes token-swing { 0%, 100% { rotate: 0deg; } }
   @keyframes memory-float { 0%, 100% { translate: 0; } }
-  @keyframes stamp-ring { 0% { opacity: 0.9; } 100% { opacity: 0; } }
 }

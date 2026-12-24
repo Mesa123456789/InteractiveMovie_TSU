@@ -36,7 +36,6 @@ export function TitleToken({ title, drop, swing, className }: { title?: number; 
       {/* eslint-disable-next-line @next/next/no-img-element -- small decorative SVG/cut-out, already sized */}
       <img src={`/figma/card/token-${token.art}.svg`} alt="" />
       <b lang="zh" aria-hidden="true">{token.zh}</b>
-      <span className="title-token-sweep" aria-hidden="true" />
     </motion.span>
   );
 }

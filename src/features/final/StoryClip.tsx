@@ -9,6 +9,9 @@ import { clock, createTimeline, position } from "@/engine/playback-controller";
 import type { Shot } from "@/types/movie";
 import { speak } from "./Film";
 
+/** Time without input before the controls and the cursor hide. */
+const restMs = 2500;
+
 /**
  * Plays the real story shots for one film screen of the journey (Figma "P1 · เปิดคลิปร้านอาหาร"):
  * full-bleed picture, subtitle pill, gold timeline and round jade controls. Advances when the clip ends.
@@ -20,6 +23,8 @@ export function StoryClip({ shots, caption, advance }: { shots: readonly Shot[];
   const [playing, setPlaying] = useState(true);
   const [subtitles, setSubtitles] = useState(() => sessionStorage.getItem("muay-cc") !== "off");
   const [sound, setSound] = useState(() => sessionStorage.getItem("muay-audio") !== "off");
+  // Like any film player: the controls and the cursor leave together after a short rest, and come back on any input.
+  const [idle, setIdle] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const done = useRef(false);
   const entry = position(timeline.entries, time);
@@ -57,6 +62,33 @@ export function StoryClip({ shots, caption, advance }: { shots: readonly Shot[];
   });
 
   useEffect(() => {
+    if (!playing) return;
+    let timer = window.setTimeout(() => setIdle(true), restMs);
+    let x = -1;
+    let y = -1;
+    const wake = (e: Event) => {
+      if (e.type === "pointermove") {
+        // Browsers also send a move when the page changes under a resting mouse; that must not bring the controls back.
+        const { screenX, screenY } = e as PointerEvent;
+        const rested = screenX === x && screenY === y;
+        x = screenX;
+        y = screenY;
+        if (rested) return;
+      }
+      setIdle(false);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setIdle(true), restMs);
+    };
+    const inputs = ["pointermove", "pointerdown", "keydown"] as const;
+    inputs.forEach((name) => window.addEventListener(name, wake));
+    return () => {
+      window.clearTimeout(timer);
+      inputs.forEach((name) => window.removeEventListener(name, wake));
+      setIdle(false);
+    };
+  }, [playing]);
+
+  useEffect(() => {
     const element = video.current;
     if (!element || !entry || !shot) return;
     const local = (shot.startTime ?? 0) + (time - entry.start);
@@ -76,7 +108,7 @@ export function StoryClip({ shots, caption, advance }: { shots: readonly Shot[];
   const played = total ? Math.min(1, time / total) : 0;
 
   return (
-    <section className="ff-clip" aria-label="คลิปเรื่องราว">
+    <section className="ff-clip" data-idle={idle || undefined} aria-label="คลิปเรื่องราว">
       <div className="ff-clip-picture" aria-hidden="true">
         <AnimatePresence initial={false}>
           {source && (

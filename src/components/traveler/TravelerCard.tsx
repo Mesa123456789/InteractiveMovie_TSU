@@ -9,7 +9,6 @@ import { finalFlowEpisodes } from "@/features/final/episodes";
 import { copy } from "@/features/final/content";
 import { ZhText } from "@/components/ui/Zh";
 import { pinyinFor } from "@/data/pinyin";
-import { Sparkles } from "@/components/ui/GoldenBloom";
 import { episodes } from "@/data/episodes";
 import { TitleToken } from "./TitleToken";
 import { wishArt } from "@/features/final/Temple";
@@ -30,6 +29,13 @@ export const stamps = [
 export function earnedStamps(trip: Trip) {
   return trip.results.L05?.passed ? 3 : trip.results.V02?.passed ? 2 : trip.results.L03?.passed ? 1 : 0;
 }
+/** The title each part gives, in the same order as the stamps: 译 ordering food, 探 the wish, 食 wrapping dumplings. */
+export const partTitles = [0, 2, 1] as const;
+/** Titles on the card: one per finished part, plus the pre-test title (S5), which may be one of the same three. */
+export function earnedTitles(trip: Trip) {
+  const parts = earnedStamps(trip);
+  return partTitles.filter((title, i) => i < parts || title === trip.title);
+}
 export function cardLevel(trip: Trip) {
   const finished = trip.screen === "R5" || trip.post.length > 0 || trip.screen === "POST_START" || !!trip.completed;
   return finished ? 4 : Math.min(3, earnedStamps(trip) + 1);
@@ -43,8 +49,8 @@ export function travelerId(playerId: string) {
 export type CardHighlight = {
   /** Stamp index that was just earned: plays the stamp press. */
   stamp?: number;
-  /** The trip title was just collected: the tassel drops into its slot. */
-  title?: boolean;
+  /** The title that was just collected: its tassel drops into its slot. */
+  title?: number;
   /** The level just went up. */
   level?: boolean;
 };
@@ -73,7 +79,7 @@ export function TravelerCard({
   const [side, setSide] = useState<"front" | "back" | null>(null);
   const level = cardLevel(trip);
   const earned = earnedStamps(trip);
-  const title = trip.title;
+  const owned = earnedTitles(trip);
   const id = travelerId(playerId);
   const journey = finalFlowEpisodes(trip);
   const done = journey.completed.length;
@@ -116,14 +122,16 @@ export function TravelerCard({
           Lv.{level} {levelTh} <ZhText interactive={false}>{levelZh}</ZhText>
         </motion.p>
         <div className="tc-tokens">
-          <div className="tc-token-slot" data-fresh={highlight?.title || undefined}>
-            <TitleToken title={title} drop={highlight?.title} />
-            {highlight?.title && <Sparkles count={10} />}
-            <p className="tc-title">{title === undefined ? "ฉายา" : titles[title]}</p>
-          </div>
-          {/* The trip has one title. The other two places stay locked, as in Figma. */}
-          <div className="tc-token-slot"><TitleToken /></div>
-          <div className="tc-token-slot"><TitleToken /></div>
+          {partTitles.map((title) => {
+            const has = owned.includes(title);
+            const fresh = has && highlight?.title === title;
+            return (
+              <div key={title} className="tc-token-slot" data-fresh={fresh || undefined}>
+                <TitleToken title={has ? title : undefined} drop={fresh} />
+                {has && <p className="tc-title">{titles[title]}</p>}
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -145,7 +153,6 @@ export function TravelerCard({
                   animate={{ scale: 1, opacity: 1, rotate: 0 }}
                   transition={{ duration: 0.42, delay: 0.75, ease: [0.5, 0, 0.75, 0] }}
                 />
-                {fresh && <span className="tc-stamp-ring" aria-hidden="true" />}
                 <span className="tc-stamp-name">
                   <span className="sr-only">{s.zh} </span>
                   {s.th}
