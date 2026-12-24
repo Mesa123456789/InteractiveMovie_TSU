@@ -9,7 +9,7 @@
   --frame-border: 1px solid var(--tsu-gold);
   --lift: 0 12px 36px #10080366;
   --panel-radius: clamp(14px, 1.5vw, 22px);
-  --quick: 180ms;
+  --quick: var(--dur-button);
 }
 .action.primary,
 .action.secondary {
@@ -115,15 +115,20 @@
 }
 .ff button {
   transition:
-    box-shadow var(--quick),
-    transform var(--quick),
-    background-color var(--quick);
+    box-shadow var(--quick) var(--ease-out),
+    transform var(--quick) var(--ease-out),
+    background-color var(--quick) var(--ease-out),
+    border-color var(--quick) var(--ease-out),
+    opacity var(--dur-ui) var(--ease-out);
 }
-.ff button:enabled:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    0 0 0 2px var(--gold),
-    var(--lift);
+/* Touch screens keep :hover after a tap, which would leave the next screen's button looking chosen. */
+@media (hover: hover) {
+  .ff button:enabled:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 0 0 2px var(--gold),
+      var(--lift);
+  }
 }
 .ff button:enabled:active {
   transform: scale(0.97);
@@ -589,7 +594,9 @@
 .ff-clip-controls input[type="range"] {
   appearance: none;
   width: 100%;
-  height: 16px;
+  /* The line looks the same; the area that takes a finger is twice as tall. */
+  height: 32px;
+  margin-block: -8px;
   background: linear-gradient(#e3c77d, #e3c77d) left center / var(--played, 0%) 4px no-repeat,
     linear-gradient(#f2e8ce40, #f2e8ce40) center / 100% 4px no-repeat;
   cursor: pointer;

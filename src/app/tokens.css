@@ -139,8 +139,15 @@ a.action.primary:active,
   filter: brightness(0.82);
 }
 .action:disabled:not(.choice) {
-  opacity: 0.4;
+  opacity: 0.45;
   box-shadow: none;
+}
+/* A locked action is a state, not a faded cream button: dark wood, thin gold line. */
+.action.secondary:disabled {
+  opacity: 1;
+  border-color: #b28b3a80;
+  background: var(--surface-wood);
+  color: var(--gold-light);
 }
 
 /* Quiz option (Figma PRE screens): cream card, 1px wood line, hard shadow. */

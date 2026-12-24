@@ -12,7 +12,7 @@ html:has(.watch-page), body:has(.watch-page) { height: 100%; min-height: 0; over
 .player-top { position: absolute; inset: max(15px,env(safe-area-inset-top)) max(25px,env(safe-area-inset-right)) auto max(25px,env(safe-area-inset-left)); text-align: center; min-height: 44px; padding: 0 51px; }
 .player-top small { display: block; font-size: var(--text-caption); font-weight: var(--weight-body); letter-spacing: .18em; color: #d8bb8b; }
 .player-top strong { color: #fff3df; font-size: var(--text-item); font-weight: var(--weight-heading); }
-.watch-close { position: absolute; z-index: 15; top: max(15px,env(safe-area-inset-top)); right: max(25px,env(safe-area-inset-right)); border: 1px solid #fff4; border-radius: 50%; background: #07100bad; transition: background .2s; }
+.watch-close { position: absolute; z-index: 15; top: max(15px,env(safe-area-inset-top)); right: max(25px,env(safe-area-inset-right)); border: 1px solid #fff4; border-radius: 50%; background: #07100bad; transition: background var(--dur-button); }
 .watch-close:hover { background: #3a403c; }
 .player-top .watch-close { right: 0; top: 0; }
 .watch-corner { position: absolute; z-index: 15; top: max(8px,env(safe-area-inset-top)); right: max(12px,env(safe-area-inset-right)); display: flex; gap: var(--space-2); }
@@ -22,7 +22,7 @@ html:has(.watch-page), body:has(.watch-page) { height: 100%; min-height: 0; over
 .playback-center .icon-button { border-radius: 50%; color: #fff8ea; filter: drop-shadow(0 4px 13px #000f); }
 .playback-center .main-play { width: 76px; height: 76px; background: #080b0a68; border: 1px solid #fff5; backdrop-filter: blur(5px); }
 .main-play > span { display: grid; place-items: center; }
-.skip-play { width: 58px; height: 58px; transition: background .2s; }
+.skip-play { width: 58px; height: 58px; transition: background var(--dur-button); }
 .skip-play:hover { background: #080b0a55; }
 .skip-icon { display: block; width: 44px; height: 44px; }
 .player-bottom { position: absolute; inset: auto max(5.2vw,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(5.2vw,env(safe-area-inset-left)); }

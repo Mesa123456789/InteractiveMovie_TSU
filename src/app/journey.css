@@ -5,7 +5,7 @@
 .journey-content { min-height: 100svh; padding: clamp(94px,12vh,130px) 0 max(24px,env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: center; flex-direction: column; position: relative; z-index: 3; }
 .journey-heading { display: grid; justify-items: center; }
 .journey-tabs { display: flex; align-items: center; gap: var(--space-8); margin-top: var(--space-1); }
-.journey-tabs button { position: relative; display: grid; place-items: center; min-height: var(--control-height); padding: 0 var(--space-2) var(--space-2); font-size: var(--text-section); font-weight: var(--weight-heading); color: #c1c6bb8e; transition: color .26s; }
+.journey-tabs button { position: relative; display: grid; place-items: center; min-height: var(--control-height); padding: 0 var(--space-2) var(--space-2); font-size: var(--text-section); font-weight: var(--weight-heading); color: #c1c6bb8e; transition: color var(--dur-button); }
 .journey-tabs button:hover, .journey-tabs button[aria-selected="true"] { color: var(--ivory); }
 .tab-line { position: absolute; bottom: 2px; width: 35px; height: 2px; background: var(--gold); border-radius: 2px; }
 .carousel-area { width: min(100%,1070px); position: relative; display: grid; grid-template-columns: minmax(0,1fr); }
@@ -18,20 +18,20 @@
 .coverflow-gesture[data-active="true"] { z-index: 1; }
 .coverflow-gesture[data-active="false"] { opacity: 0; }
 .coverflow.swiper { width: 100%; height: 100%; overflow: visible; }
-.coverflow .swiper-wrapper { align-items: center; transition-timing-function: cubic-bezier(.35,0,.25,1); }
+.coverflow .swiper-wrapper { align-items: center; transition-timing-function: var(--ease-cinema); }
 .coverflow .swiper-slide { width: var(--cover-width); height: var(--cover-height); pointer-events: none; }
 .cover-card {
   position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 12px;
   border: 1px solid #dddac042; background: #18201a; text-align: left; box-shadow: 0 20px 48px #0008;
   opacity: 0; pointer-events: none;
 }
-.coverflow .swiper-slide-transform { transition-property: transform,opacity,border-color,box-shadow; transition-timing-function: cubic-bezier(.35,0,.25,1); }
+.coverflow .swiper-slide-transform { transition-property: transform,opacity,border-color,box-shadow; transition-timing-function: var(--ease-cinema); }
 .coverflow :is(.swiper-slide-prev,.swiper-slide-next) .cover-card { opacity: .7; pointer-events: auto; }
 .coverflow .swiper-slide-active .cover-card {
   opacity: 1; pointer-events: auto; border-color: #dec2918c;
   box-shadow: 0 32px 65px #0009,0 0 32px #c8a66a19;
 }
-.cover-card .static-image { transition: filter var(--cover-transition, 0ms) cubic-bezier(.35,0,.25,1); filter: brightness(.78); }
+.cover-card .static-image { transition: filter var(--cover-transition, 0ms) var(--ease-cinema); filter: brightness(.78); }
 .swiper-slide-active .cover-card .static-image { filter: brightness(1); }
 .cover-card:hover .static-image { filter: brightness(1.09); }
 .cover-shade { position: absolute; inset: 0; background: linear-gradient(180deg,#0c100d65,transparent 34%,#080b0a08 55%,#080b0af2 100%); }
@@ -41,7 +41,7 @@
 .cover-card[data-offset="1"] :is(.cover-top,.cover-title) { left: 32%; }
 .cover-card[data-offset="1"] .cover-top { justify-content: flex-end; }
 .cover-card[data-offset="1"] .cover-title { text-align: right; }
-.carousel-arrow { position: absolute; z-index: 5; top: 50%; translate: 0 -50%; border: 1px solid var(--edge); border-radius: 50%; width: 48px; height: 48px; background: #1119129c; backdrop-filter: blur(8px); transition: color .22s, background .22s; }
+.carousel-arrow { position: absolute; z-index: 5; top: 50%; translate: 0 -50%; border: 1px solid var(--edge); border-radius: 50%; width: 48px; height: 48px; background: #1119129c; backdrop-filter: blur(8px); transition: color var(--dur-button), background var(--dur-button); }
 .carousel-arrow:hover { color: #161b13; background: var(--ivory); }
 .carousel-arrow.previous { left: 6%; }
 .carousel-arrow.next { right: 6%; }
@@ -49,7 +49,7 @@
 .coverflow .carousel-dots { position: absolute; z-index: 5; top: auto; bottom: -30px; inset-inline: 0; width: 100%;
   display: flex; justify-content: center; align-items: center; height: 34px; }
 .carousel-dots button { min-width: 44px; height: 44px; display: grid; place-items: center; }
-.carousel-dots button span { width: 7px; height: 7px; border-radius: 30px; background: #b2af9c73; transition: width .25s var(--ease),background .25s; }
+.carousel-dots button span { width: 7px; height: 7px; border-radius: 30px; background: #b2af9c73; transition: width var(--dur-button) var(--ease),background var(--dur-button); }
 .carousel-dots button[aria-current="true"] span { width: 25px; background: #d7b47a; }
 .selected-journey { display: grid; justify-items: center; }
 .selected-journey p { font-size: var(--text-caption); letter-spacing: .035em; color: #d4b787; }

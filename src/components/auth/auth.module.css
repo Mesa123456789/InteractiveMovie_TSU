@@ -85,7 +85,7 @@
 .field label {
   color: var(--ivory);
   font-weight: var(--weight-item);
-  transition: color 0.24s;
+  transition: color var(--dur-button);
 }
 
 .field:focus-within label {
@@ -105,9 +105,9 @@
   padding-right: 44px;
   font-size: 1rem;
   transition:
-    border-color 0.24s,
-    background 0.24s,
-    box-shadow 0.24s;
+    border-color var(--dur-button),
+    background var(--dur-button),
+    box-shadow var(--dur-button);
 }
 
 .eye {
@@ -122,7 +122,7 @@
 }
 .field input::placeholder {
   color: #80684c;
-  transition: opacity 0.24s;
+  transition: opacity var(--dur-button);
 }
 
 .field input:focus::placeholder {
@@ -200,8 +200,8 @@
   text-decoration-color: transparent;
   text-underline-offset: 0.25em;
   transition:
-    color 0.24s,
-    text-decoration-color 0.24s;
+    color var(--dur-button),
+    text-decoration-color var(--dur-button);
 }
 
 .link:hover,
@@ -220,6 +220,29 @@
 
 .feedback [role="alert"] {
   color: #f2b9a2;
+}
+
+/* A new message arrives; the line itself stays in the page so screen readers announce it. */
+.feedback span {
+  display: inline-block;
+  animation: message-in var(--dur-ui) var(--ease-out) both;
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.note {
+  max-width: 34em;
+  color: var(--paper);
+  line-height: 1.6;
+}
+
+.back {
+  margin-block-start: var(--space-4);
 }
 
 .privacy {

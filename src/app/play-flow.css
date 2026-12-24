@@ -198,7 +198,7 @@
 .pf :is(.pf-tile, .pf-food)[aria-pressed="true"] > .pf-at { margin: calc(-4 * var(--u)) 0 0 calc(-4 * var(--u)); }
 .pf .pf-zhline { white-space: nowrap; color: #4f301d; }
 .pf .pf-zhline .pf-py { color: #4f301d; font-family: var(--font-pinyin); font-weight: 400; }
-.pf .pf-two .pf-py { display: block; font-size: 0.78em; line-height: 1.1; }
+.pf .pf-two .pf-py { display: block; font-size: 0.86em; line-height: 1.1; }
 .pf .pf-two { line-height: 1.3; }
 
 /* ── L01–L05 ─────────────────────────────────────────────────────── */
@@ -251,7 +251,7 @@
 .pf-call > i { display: grid; place-items: center; width: calc(56 * var(--c)); height: calc(56 * var(--c)); border: calc(2 * var(--c)) solid #e3c77d; border-radius: 50%; background: #4f301d; color: #f7efdc; font: 700 calc(24 * var(--c)) "Noto Serif SC", var(--font-zh); }
 .pf-call p { flex: 1; text-align: left; margin: 0; display: grid; gap: calc(3 * var(--c)); line-height: 1.4; }
 .pf-call b { color: #f2e8ce; font-size: calc(18 * var(--c)); font-weight: 600; }
-.pf-call p span { color: #e3c77d; font-size: calc(15 * var(--c)); font-weight: 500; }
+.pf-call p span { color: #e3c77d; font-size: max(12px, calc(15 * var(--c))); font-weight: 500; }
 .pf-call button { display: grid; place-items: center; flex: none; width: calc(46 * var(--c)); height: calc(46 * var(--c)); padding: 0; border: calc(2 * var(--c)) solid #e3c77d; border-radius: 50%; background: #315741; color: #e3c77d; }
 .pf-call svg { width: 46%; }
 
@@ -475,17 +475,28 @@
   .pf .pf-keep .pf-btn { font-size: 15px; }
   .pf :is(.pf-tile, .pf-food) { --fit: min(40vw, 190px); }
   .pf .pf-guidecard { --fit: min(40vw, 230px); }
-  .pf .pf-food { --fit: min(27vw, 160px); }
+  .pf .pf-guidecard > :is(small, .pf-zhline) { font-size: max(12px, calc(15 * var(--u))); }
+  .pf .pf-guidecard > .pf-zhline .pf-py { font-size: inherit; }
+  .pf .pf-fact > small, .pf .pf-choice .pf-py { font-size: max(12.5px, calc(16 * var(--u))); }
+  .pf .pf-food { --fit: min(27vw, 160px); height: calc(224 * var(--u)); }
+  .pf .pf-food > b { font-size: max(13px, calc(16 * var(--u))); line-height: 1.3; }
+  .pf .pf-food > .pf-two { top: calc(157 * var(--u)); font-size: max(13px, calc(14 * var(--u))); }
+  .pf .pf-two .pf-py { font-size: 12px; letter-spacing: -0.03em; }
+  /* The wrapper stays small and above the ingredients, so a choice and its result are seen together. */
+  .pf .pf-plate { --fit: min(46vw, 200px); order: 0; margin-bottom: 26px !important; }
+  .pf .pf-plate > p { top: calc(100% + 4px); left: 50%; width: min(78vw, 420px); translate: -50% 0; color: var(--paper-light); font-size: 14px; }
+  .pf .pf-win.pf-kitchen.pf-at { padding-inline: 10px; }
+  .pf .pf-foods { gap: 10px; order: 1; }
+  .pf .pf-kitchen > :is(.pf-hint, .pf-btn) { order: 2; }
   .pf .pf-wishtag { --fit: 110px; }
   .pf .pf-fact { --fit: min(82vw, 380px); }
-  .pf .pf-plate { order: -1; }
   .pf .pf-answers { width: 100% !important; gap: 10px; font-size: 17px !important; }
   .pf .answer-card { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; min-height: 60px; padding: 8px 12px; border-radius: 12px; }
   .pf .answer-num { width: 32px; height: 32px; font-size: 15px; }
   .pf .pf-dots { gap: 5px; }
   .pf .pf-dots span { width: 24px; height: 24px; font-size: 12px; }
   .pf .pf-cardbox { width: min(560px, 100%) !important; }
-  .pf .pf-token { width: 170px; height: 250px; --token-w: 170px !important; }
+  .pf .pf-token.pf-at.pf-at { width: 170px; height: 250px; --token-w: 170px !important; }
   .pf .pf-at.ff-image:not(.pf-keep *) { width: min(300px, 80%); height: 200px; }
   .pf .pf-bar { width: min(300px, 80%); height: 14px; }
   .pf .pf-rule { display: none; }
@@ -517,7 +528,7 @@
 .ff-tray-progress h2 .pf-icon { width: 1.4em; height: 1.4em; vertical-align: middle; }
 .ff-wheel-tag { aspect-ratio: 97 / 198; }
 .ff-wheel-tag img { width: 100%; height: 100%; object-fit: contain; }
-.ff-wheel-tag b { position: absolute; top: 55.5%; left: 6%; right: 6%; text-align: center; color: #1a120c; font-weight: 600; font-size: clamp(9px, calc(11 * var(--u)), 16px); }
+.ff-wheel-tag b { position: absolute; top: 55.5%; left: 6%; right: 6%; text-align: center; color: #1a120c; font-weight: 600; font-size: clamp(11px, calc(11 * var(--u)), 16px); }
 
 /* G2_FREE: the hint is longer than Figma's box, so the box grows instead of cutting the last line. */
 .pf .pf-kitchen .pf-hint { height: auto; min-height: calc(var(--h) * var(--u)); }
@@ -530,3 +541,47 @@
 }
 /* The close button sits top right on phones: the call card starts below it. */
 @media (max-aspect-ratio: 5/4) { .pf-call { top: 64px; } }
+
+/* ══ Moving through the story ══════════════════════════════════════ */
+/* The next question, sentence or wrapping step opens in the same panel: the panel stays, its content arrives. */
+.ff[data-same-panel] :is(.ff-stage, .ff-stage > *, .pf > .pf-win) { animation: none; }
+.ff[data-same-panel] :is(.pf-quiz > h2, .pf-quiz .answer-card, .pf-quiz .pf-reason, .pf-mission > h2, .pf-mission > .pf-instruction) {
+  animation: step-in var(--dur-card) var(--ease-out) both;
+}
+.ff[data-same-panel] :is(.pf-mission .wo-bank, .wrap-surface, .wrap-how, .wrap-goal, .wrap header) { animation: soft-reveal var(--dur-card) var(--ease-out) both; }
+.ff[data-same-panel] :is(.pf-dots, .wrap-steps) [aria-current="step"] { animation: step-dot var(--dur-card) var(--ease-settle) both; }
+/* The tick of a chosen card lands once. */
+.pf .pf-check { animation: step-dot var(--dur-card) var(--ease-settle) both; }
+@keyframes step-in { from { opacity: 0; transform: translateX(28px); } }
+@keyframes step-dot { from { transform: scale(0.7); } }
+
+/* Feedback comes from the edge it belongs to and settles once. `transform` is used because `translate` centres these boxes. */
+.pf .pf-toast.pf-at { animation: drop-in var(--dur-card) var(--ease-settle) both; }
+.ff-stage > .pf-call { animation: drop-in var(--dur-panel) var(--ease-settle) both; }
+.pf .pf-hint[role="status"] { animation: hint-in var(--dur-card) var(--ease-out) 80ms both; }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-28px); } }
+@keyframes hint-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* Chinese that can be tapped: the text keeps its size, the area around it takes the finger. */
+.pf-tap:not(.pf-at) { position: relative; }
+.pf-tap::after { content: ""; position: absolute; inset: min(0px, (100% - 40px) / 2) -4px; }
+
+/* The place name stands on a bright photo. */
+.pf .pf-place, .pf .pf-place + .pf-py { text-shadow: 0 1px 3px #140e0acc, 0 0 18px #140e0a; }
+
+@media (max-aspect-ratio: 5/4), (max-height: 480px) {
+  .pf > .pf-modal.pf-modal.pf-at { width: min(720px, 100% - 28px) !important; }
+  .pf .pf-modal h2.pf-at.pf-at { font-size: 24px; }
+  .pf p.pf-bullets.pf-at.pf-at { white-space: pre-line; text-align: left; text-wrap: pretty; }
+  /* Options read from the same left edge, whether or not the pinyin wraps. */
+  .pf .answer-text .zh { justify-content: flex-start; text-align: left; }
+  .pf .answer-text .zh .zh-py { font-size: max(13px, 0.8em); }
+}
+
+/* Reduced motion: same moments, light only (as in cinematic.css). */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes step-in { from { opacity: 0; } }
+  @keyframes drop-in { from { opacity: 0; } }
+  @keyframes hint-in { from { opacity: 0; } }
+  @keyframes step-dot { from { opacity: 0; } }
+}

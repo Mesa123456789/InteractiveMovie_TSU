@@ -5,6 +5,8 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { FormEventHandler, ReactNode, Ref } from "react";
 import { Action } from "@/components/ui/Action";
 import { ease, timing } from "@/lib/motion";
+import { Dots } from "@/components/ui/Loading";
+import { authCopy } from "./auth-copy";
 import styles from "./auth.module.css";
 
 export const authItem = {
@@ -42,15 +44,16 @@ export function AuthPanel({ heading, subtitle, headingRef, action, onSubmit, bus
 
 export function AuthSubmit({ children, pending, disabled }: { children: ReactNode; pending: boolean; disabled?: boolean }) {
   const reducedMotion = useReducedMotion();
-  return <Action variant="primary" type="submit" className={styles.submit} disabled={disabled || pending}
+  return <Action variant="primary" type="submit" className={styles.submit} disabled={disabled || pending} aria-busy={pending || undefined}
     whileHover={undefined} whileTap={reducedMotion ? undefined : { scale: 0.985 }}>
-    {pending ? "Please wait…" : children}
+    <span className="action-label">{children as ReactNode}</span>
+    {pending && <span className="action-pending"><Dots /><span className="sr-only">กำลังดำเนินการ…</span></span>}
   </Action>;
 }
 
 export function AuthFeedback({ error, message }: { error?: string; message?: string }) {
   return <div id="auth-feedback" className={styles.feedback}>
-    <p role="alert">{error}</p>
-    <p role="status">{message}</p>
+    <p role="alert">{error && <span key={error}>{authCopy(error)}</span>}</p>
+    <p role="status">{message && <span key={message}>{authCopy(message)}</span>}</p>
   </div>;
 }

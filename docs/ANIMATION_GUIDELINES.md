@@ -24,6 +24,10 @@
 | `--dur-ui` / `timing.ui` | 280ms | hover, controls, entrance ของตัวเลือก |
 | `--dur-panel` / `timing.panel` | 460ms | panel, dialog, page fade, staggered content |
 | `--dur-cinema` / `timing.cinema` | 880ms | ฉากรางวัล, การ์ดปรากฏ |
+| `--dur-button` / `duration.button` | 200ms | hover, focus, กด, เปิดใช้/ปิดใช้ ของปุ่มและการ์ดทุกแบบ |
+| `--dur-card` / `duration.card` | 320ms | เนื้อหาใหม่ในแผงเดิม, toast, เครื่องหมายถูก |
+| `--dur-exit` / `duration.exit` | 180ms | หน้าต่างปิด (ออกเร็วกว่าเข้าเสมอ) |
+| `--ease-settle` | cubic-bezier(.3,1.3,.5,1) | feedback ที่ลงตำแหน่งแล้วนิ่ง: toast, เครื่องหมายถูก, จุดบอกข้อ |
 | `--ease-out` / `ease` | cubic-bezier(.22,1,.36,1) | สิ่งที่เข้ามา (ช้าลงตอนจบ) |
 | `--ease-in-out` | cubic-bezier(.65,0,.35,1) | แสงกวาด (light sweep) |
 | `--ease-cinema` / `cinemaEase` | cubic-bezier(.35,0,.25,1) | page/scene fade |
@@ -47,7 +51,10 @@
 | Blessing card | Flash ทอง + การ์ดขยายจากกลาง (GSAP เดิม) + แสงทองกวาดหลังการ์ดนิ่ง | `PrayerGame.tsx`, `motion.css` | ไม่มีการพลิก ตามสเปก |
 | Movie controls | Fade 260ms (เดิม) | `PlayerControls.tsx` | คงไว้ ไม่บังวิดีโอ |
 | Episode detail | Slide-up + blur scrim (เดิม) | `EpisodeDetail.tsx` | คงไว้ |
-| Loading | ข้อความสถานะ (เดิม) | `FinalFlow.tsx` | ยังไม่มี loading state ใน Figma ให้เทียบ |
+| Loading | จุดสามจุด + ข้อความ ขึ้นหลังรอ 300ms (`ui/Loading.tsx`) ปุ่มที่รอผลใช้จุดชุดเดียวกันและคงขนาดปุ่ม | `motion.css` `.loading-state`, `.action-pending` | โหลดเร็วจะไม่กะพริบ จุดวนซ้ำได้เพราะบอกว่ากำลังทำงาน |
+| ข้อถัดไปในแผงเดิม (PRE, POST, REVIEW, L01–L05, WRAP) | แผงและฉากอยู่กับที่ เฉพาะโจทย์และตัวเลือกเลื่อนเข้าจากขวา 28px | `FinalFlow.tsx` `data-same-panel`, `play-flow.css` | เดิมทั้งจอดับแล้วสว่างใหม่ทุกข้อ |
+| Toast และสายเรียกเข้า | เลื่อนลงจากขอบบนแล้วนิ่ง | `play-flow.css` `drop-in` | ใช้ `transform` เพราะ `translate` ใช้จัดกึ่งกลางอยู่ |
+| Hover / focus / กด | ขอบทองจาก Figma ชุดเดียว (`--state-hover`, `--state-press`) โฟกัสจากคีย์บอร์ดมีเส้นครีมเพิ่ม | `figma-kit.css` | hover ทำงานเฉพาะอุปกรณ์ที่มีเมาส์ |
 
 ## Reduced motion (นโยบาย 18 ธ.ค. 2026)
 

@@ -71,13 +71,23 @@
 .ff-quiz.kit-panel > p { max-width: 80%; text-align: center; }
 .ff-quiz.kit-panel > .ff-row { max-width: calc(100% - 40px); }
 
-/* ── Feedback states (846:3676): gold on hover and focus, warmer while pressed, jade once selected ── */
-.ff :is(.ff-paper, .answer-card, .wo-card):enabled:is(:hover, :focus-visible) {
-  outline: none;
-  box-shadow: 0 0 0 3px #f4cd70, 0 0 12px 3px #ffc75780;
+/* ── Feedback states (846:3676): gold on hover and focus, warmer while pressed, jade once selected ──
+   One set of values for option cards, word cards and buttons. Keyboard focus adds a line outside the glow,
+   so it is never mistaken for hover. */
+.ff {
+  --state-hover: 0 0 0 2px #f4cd70, 0 0 12px 3px #ffc75780;
+  --state-press: 0 0 0 3px #ffebb1, 0 0 20px 4px #ffc757d9;
 }
-.ff :is(.ff-paper, .answer-card, .wo-card):enabled:active {
-  box-shadow: 0 0 0 4px #ffebb1, 0 0 20px 4px #ffc757d9;
+@media (hover: hover) {
+  .ff :is(.ff-paper, .answer-card, .wo-card, .action.primary, .action.kit-dark):enabled:hover { box-shadow: var(--state-hover); }
+}
+.ff :is(.ff-paper, .answer-card, .wo-card, .action.primary, .action.kit-dark):enabled:focus-visible {
+  outline: 2px solid var(--paper-light);
+  outline-offset: 5px;
+  box-shadow: var(--state-hover);
+}
+.ff :is(.ff-paper, .answer-card, .wo-card, .action.primary, .action.kit-dark):enabled:active {
+  box-shadow: var(--state-press);
 }
 .ff :is(.ff-paper, .answer-card):is([aria-pressed="true"], [aria-checked="true"]) {
   background: var(--paper-light);
@@ -100,8 +110,6 @@
   box-shadow: 0 0 0 2px #61c59d;
 }
 .ff-paper { position: relative; }
-.ff .action.primary:enabled:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0 2px #f4cd70, 0 0 12px 3px #ffc75780; }
-.ff .action.primary:enabled:active { box-shadow: 0 0 0 3px #ffebb1, 0 0 20px 4px #ffc757d9; }
 .ff .ff-paper:disabled { opacity: 0.55; }
 
 /* Dark pill (ข้าม, ย้อนกลับ) */
@@ -112,7 +120,6 @@
   color: var(--paper-light);
   font-weight: 500;
 }
-.ff .action.kit-dark:enabled:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0 2px #f4cd70, 0 0 12px 3px #ffc75780; }
 .kit-actions { display: flex; justify-content: flex-end; gap: 14px; }
 .ff .kit-actions .action { min-width: clamp(120px, 11vw, 150px); }
 
@@ -273,7 +280,7 @@
   .tut-note + .kit-actions { margin-right: 0; }
   .wrap { height: auto; min-height: 0; grid-template: "head" "steps" "surface" "how" "goal" "foot" "actions" / minmax(0, 1fr); padding: 30px 12px 18px; }
   .wrap-steps { gap: 4px; }
-  .wrap-steps li { padding: 5px 2px; font-size: 11px; border-radius: 9px; }
+  .wrap-steps li { padding: 5px 2px; font-size: 12px; border-radius: 9px; }
   .wrap-surface { height: min(74vw, 44dvh); }
   .wrap-how { padding-block: 10px; }
   .wrap-tick { width: 44px; height: 44px; font-size: 22px; }

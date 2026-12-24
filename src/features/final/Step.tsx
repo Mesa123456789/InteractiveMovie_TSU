@@ -333,7 +333,7 @@ export function Step({ trip, update, name, playerId, episode, wish, write }: Pro
     const reason = mission && wrong ? questions[id === "V01" ? 8 : 9].reason : "";
     return (
       <>
-        <h2 className="pf-at pf-c" style={box(120, 110, 1200, undefined, mission ? 31 : 40)}>{t[1]}</h2>
+        <h2 className="pf-at pf-c" style={box(120, 110, 1200, undefined, mission ? 31 : 40)}>{phrases(t[1])}</h2>
         <div className="pf-flat ff-choice">
           {[0, 1].map((i) => {
             const zh = t[2 + 3 * i];
@@ -645,7 +645,7 @@ export function Step({ trip, update, name, playerId, episode, wish, write }: Pro
       return (
         <section className="pf-at pf-modal" style={box(360, 220, 720, 348)}>
           {[0, 1, 2, 3].map((i) => <i key={i} className="pf-fret" aria-hidden="true" />)}
-          <h2 className="pf-at pf-c" style={at(400, 278, 640, undefined, 40)}>{t[0]}</h2>
+          <h2 className="pf-at pf-c" style={at(400, 278, 640, undefined, 40)}>{phrases(t[0])}</h2>
           <i className="pf-at pf-knot" aria-hidden="true" style={at(560, 352, 320, 32)} />
           <p className="pf-at pf-c" style={at(400, 408, 640, undefined, 20)}>{t[1]}</p>
           {id === "S3" && <Link className="action secondary pf-at pf-btn" style={at(512, 462, 200, 56)} href="/">{t[2]}</Link>}

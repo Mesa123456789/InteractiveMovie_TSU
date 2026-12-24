@@ -91,7 +91,7 @@ h1, h2, h3, p { margin: 0; }
 .icon-button { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; }
 .action {
   border: var(--control-border) solid transparent; border-radius: var(--control-radius);
-  transition: background .24s, color .24s, border-color .24s, box-shadow .24s;
+  transition: background-color var(--dur-button), color var(--dur-button), border-color var(--dur-button), box-shadow var(--dur-button), filter var(--dur-button), opacity var(--dur-ui);
 }
 .action:not(.choice) {
   display: inline-flex; align-items: center; justify-content: center;
@@ -118,7 +118,7 @@ h1, h2, h3, p { margin: 0; }
 .main-nav a {
   position: relative; min-height: 40px; padding: 6px 2px; display: inline-flex; align-items: center; justify-content: center;
   color: #f4ebd8b8; font-weight: 500; font-size: clamp(14px, 1.02vw, 17px); white-space: nowrap;
-  text-shadow: 0 1px 10px #000000a6; transition: color .22s ease;
+  text-shadow: 0 1px 10px #000000a6; transition: color var(--dur-button);
 }
 .main-nav a:hover, .main-nav a[aria-current] { color: #fff4da; }
 .nav-line {
@@ -130,7 +130,7 @@ h1, h2, h3, p { margin: 0; }
   width: 38px; height: 38px; min-width: 38px; min-height: 38px;
   cursor: pointer; list-style: none; border: 1px solid #d5b4717a; border-radius: 50%;
   background: #0e1f1678; backdrop-filter: blur(8px);
-  color: #f7e6bf; transition: color .24s, border-color .24s, background .24s;
+  color: #f7e6bf; transition: color var(--dur-button), border-color var(--dur-button), background var(--dur-button);
 }
 .profile-link::-webkit-details-marker { display: none; }
 .profile-link:hover, .profile-link:focus-visible { color: #fff4da; border-color: #f4d88c; background: #163224a8; }

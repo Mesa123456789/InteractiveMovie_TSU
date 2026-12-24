@@ -7,7 +7,7 @@ export const timing = { feedback: 0.15, ui: 0.28, panel: 0.46, cinema: 0.88, amb
  * Motion system (round 2). Seconds. micro 100–200 ms · button/hover 150–250 · card 250–400 · modal/dialogue 300–500
  * · page 400–700 · special reveal 800–1500 · completion 1500–2500 (always skippable by the next action).
  */
-export const duration = { micro: 0.15, button: 0.2, card: 0.32, dialogue: 0.42, page: 0.55, reveal: 1.1, completion: 2 };
+export const duration = { micro: timing.feedback, button: 0.2, exit: 0.18, card: 0.32, dialogue: 0.42, page: 0.55, reveal: 1.1, completion: 2 };
 export const springs = {
   /** Drag & drop settle, card snaps into a slot. */
   snap: { type: "spring", stiffness: 520, damping: 34, mass: 0.7 },

@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import type { Trip } from "./progress";
 import { useTrip } from "./useTrip";
 import { Step, path, places } from "./Step";
 import { TravelerCard } from "@/components/traveler/TravelerCard";
+import { Loading } from "@/components/ui/Loading";
 import { CompletionScreen, type Memory } from "@/components/ui/CompletionScreen";
 import { useMovieStore } from "@/stores/useMovieStore";
 import { episodes } from "@/data/episodes";
@@ -15,6 +16,9 @@ import { episodeStatuses } from "./episodes";
 import { finishedBetween, isPast, resolveEntry, type Entry, type EntryRequest } from "./episode-entry";
 import { wishArt } from "./Temple";
 import type { EpisodeId } from "@/types/movie";
+
+/** Screens that share one panel. Moving inside a set keeps the panel still and brings in only the new content. */
+const panelSet = (screen?: string) => screen?.match(/^(PRE|POST|REVIEW|WRAP|L0)\d/)?.[1];
 
 export function FinalFlow({ playerId, name, request = {} }: { playerId: string; name: string; request?: EntryRequest }) {
   const saved = useTrip(playerId);
@@ -50,6 +54,18 @@ export function FinalFlow({ playerId, name, request = {} }: { playerId: string; 
     if (done.length) setFinished(done);
     saved.update(patch);
   }
+
+  const shown = trip?.screen;
+  const [trail, setTrail] = useState<{ at?: string; from?: string }>({});
+  if (shown && trail.at !== shown) setTrail({ at: shown, from: trail.at });
+  const samePanel = !!panelSet(shown) && panelSet(shown) === panelSet(trail.from);
+
+  // The button that was pressed leaves with its screen. Keyboard and screen reader users continue from the new one.
+  const root = useRef<HTMLElement>(null);
+  const covered = replayEnded || finished.length > 0;
+  useEffect(() => {
+    if (shown && document.activeElement === document.body) root.current?.focus({ preventScroll: true });
+  }, [shown, covered]);
 
   const home = (
     <Link className="action secondary" href="/">
@@ -97,7 +113,7 @@ export function FinalFlow({ playerId, name, request = {} }: { playerId: string; 
   }
 
   return (
-    <main className="ff" data-replay={replay ? replay.episode : undefined}>
+    <main className="ff" ref={root} tabIndex={-1} data-same-panel={samePanel || undefined} data-replay={replay ? replay.episode : undefined}>
       <Link href="/" className="ff-close" aria-label="กลับหน้าหลัก">
         <X />
       </Link>
@@ -124,7 +140,7 @@ export function FinalFlow({ playerId, name, request = {} }: { playerId: string; 
           {overlay}
         </>
       ) : (
-        <p>กำลังโหลดความคืบหน้า…</p>
+        <Loading />
       )}
     </main>
   );

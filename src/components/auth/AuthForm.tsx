@@ -12,20 +12,20 @@ const views = {
   login: { heading: "ยินดีต้อนรับกลับมา", subtitle: "การเดินทางของคุณรออยู่ที่นี่", submit: "เข้าสู่ระบบ", action: signIn },
   register: { heading: "เริ่มต้นการเดินทาง", subtitle: undefined, submit: "สร้างบัญชี", action: register },
   reset: {
-    heading: "Reset Password", subtitle: "Enter the email address associated with your account.",
-    submit: "Send Reset Link", action: requestReset,
+    heading: "ตั้งรหัสผ่านใหม่", subtitle: "กรอกอีเมลที่ใช้สมัคร แล้วเราจะส่งลิงก์ไปให้",
+    submit: "ส่งลิงก์", action: requestReset,
   },
   confirm: {
-    heading: "Verify Your Email", subtitle: "Confirm your email address to continue to sign in.",
-    submit: "Verify Email", action: confirmEmail,
+    heading: "ยืนยันอีเมล", subtitle: "ยืนยันอีเมลเพื่อเข้าสู่ระบบต่อ",
+    submit: "ยืนยันอีเมล", action: confirmEmail,
   },
   recover: {
-    heading: "Confirm Password Reset", subtitle: "Confirm that you want to set a new password.",
-    submit: "Continue", action: confirmEmail,
+    heading: "ยืนยันการตั้งรหัสใหม่", subtitle: "กดดำเนินการต่อเพื่อตั้งรหัสผ่านใหม่",
+    submit: "ดำเนินการต่อ", action: confirmEmail,
   },
   update: {
-    heading: "Choose a New Password", subtitle: "Use a new password to secure your account.",
-    submit: "Update Password", action: updatePassword,
+    heading: "เลือกรหัสผ่านใหม่", subtitle: "ใช้รหัสผ่านใหม่อย่างน้อย 6 ตัวอักษร",
+    submit: "บันทึกรหัสผ่าน", action: updatePassword,
   },
 };
 
@@ -55,6 +55,8 @@ export function AuthForm({ mode, onMount, notice, available = true, token }: {
 }) {
   const view = views[mode];
   const [result, action, pending] = useActionState(view.action, {});
+  // React clears a form after its action. The address stays, so a wrong password costs only the password.
+  const [email, setEmail] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const createPassword = mode === "register" || mode === "update";
   const emailLink = mode === "confirm" || mode === "recover";
@@ -67,8 +69,8 @@ export function AuthForm({ mode, onMount, notice, available = true, token }: {
     <div className={styles.fields}>
       {!emailLink && mode !== "update" && <AuthField label="อีเมล" name="email" type="email"
         autoComplete={mode === "login" ? "username" : "email"} placeholder="you@example.com" maxLength={254}
-        invalid={result.field === "email"} />}
-      {(mode === "login" || createPassword) && <AuthField label={mode === "update" ? "New password" : "รหัสผ่าน"}
+        value={email} onChange={(event) => setEmail(event.currentTarget.value)} invalid={result.field === "email"} />}
+      {(mode === "login" || createPassword) && <AuthField label={mode === "update" ? "รหัสผ่านใหม่" : "รหัสผ่าน"}
         name="password" type="password" autoComplete={createPassword ? "new-password" : "current-password"}
         minLength={createPassword ? 6 : undefined} maxLength={1024} invalid={result.field === "password"} />}
       {createPassword && <AuthField label="ยืนยันรหัสผ่าน" name="confirmPassword" type="password"
@@ -90,7 +92,7 @@ export function AuthForm({ mode, onMount, notice, available = true, token }: {
         {mode === "login" && <span>ยังไม่มีบัญชี?　<Link className={styles.link} href="/login?view=register" scroll={false}>สร้างบัญชี</Link></span>}
         {mode === "register" && <p>มีบัญชีแล้ว? <Link className={styles.link} href="/login" scroll={false}>เข้าสู่ระบบ</Link></p>}
         {(mode === "reset" || mode === "confirm") && <Link className={styles.link} href="/login" scroll={false}>กลับไปเข้าสู่ระบบ</Link>}
-        {(mode === "recover" || mode === "update") && <Link className={styles.link} href="/login?view=reset">Request a New Reset Link</Link>}
+        {(mode === "recover" || mode === "update") && <Link className={styles.link} href="/login?view=reset">ขอลิงก์ใหม่</Link>}
       </div>
     </motion.div>
   </AuthPanel>;

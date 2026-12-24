@@ -364,7 +364,7 @@
   font-size: clamp(16px, 1.14vw, 19px);
   font-weight: 600;
   letter-spacing: 0.01em;
-  transition: transform 240ms var(--ease-out), box-shadow 260ms ease, filter 240ms ease, border-color 240ms ease;
+  transition: transform var(--dur-button) var(--ease-out), box-shadow var(--dur-button) var(--ease-out), filter var(--dur-button) var(--ease-out), border-color var(--dur-button) var(--ease-out);
 }
 
 .home-page .action.primary.hero-cta::before {
@@ -512,7 +512,7 @@
   cursor: pointer;
   text-align: left;
   touch-action: manipulation;
-  transition: transform 240ms var(--ease-out), border-color 260ms ease, box-shadow 260ms ease;
+  transition: transform var(--dur-button) var(--ease-out), border-color var(--dur-button) var(--ease-out), box-shadow var(--dur-button) var(--ease-out);
 }
 
 .home-page .episode-card > * {
@@ -707,7 +707,7 @@
   color: #fae6b5;
   cursor: pointer;
   box-shadow: 0 4px 12px #00000075;
-  transition: opacity 200ms ease, border-color 200ms ease, transform 200ms ease;
+  transition: opacity var(--dur-button) var(--ease-out), border-color var(--dur-button) var(--ease-out), transform var(--dur-button) var(--ease-out);
 }
 
 .rail-arrow:hover:not(:disabled) {
@@ -728,6 +728,7 @@
 }
 
 .rail-dot {
+  position: relative;
   width: 8px;
   height: 8px;
   padding: 0;
@@ -735,7 +736,13 @@
   border-radius: 99px;
   background: #f5dfb042;
   cursor: pointer;
-  transition: width 240ms ease, background 240ms ease;
+  transition: width var(--dur-button) var(--ease-out), background var(--dur-button) var(--ease-out);
+}
+
+.rail-dot::after {
+  content: "";
+  position: absolute;
+  inset: -16px -4px;
 }
 
 .rail-dot.is-active {
